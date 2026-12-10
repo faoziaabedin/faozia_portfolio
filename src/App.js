@@ -322,8 +322,8 @@ function App() {
                 I've been in tech since high school, and I've worked at big companies like TD as well as ground level startups.
               </p>
               <p className="lede">
-                My community has given me so much, and I want to use my skills to <em>give back</em>. Health tech is
-                one place I'd love to do that, but really I just want to build things that help people.
+                I'm hoping to break into health tech, but more than anything, I want to use my skills to
+                <em> give back</em> to the community that has given me so much.
               </p>
               <div className="btns">
                 <a className="btn btn-solid" href={`mailto:${LINKS.email}`}>Email me</a>
@@ -336,7 +336,6 @@ function App() {
               <div className="photo-frame">
                 <img src="/faozia.jpg" alt="Faozia Abedin" />
               </div>
-              <span className="photo-tag">Here to give back</span>
             </figure>
           </div>
         </section>
