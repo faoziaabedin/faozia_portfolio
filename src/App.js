@@ -140,16 +140,6 @@ const SKILLS = [
   { label: 'Design & process', items: 'Figma, user research, Jira, Agile' },
 ];
 
-// "A peek into my life" photo booth strips.
-// To add photos: put them in public/life/ and list them in `photos`, e.g. '/life/hackathon-1.jpg'.
-// A strip shows up to 3 photos; empty slots show a placeholder.
-const LIFE = [
-  { caption: 'Me!', note: 'Based in Toronto, senior at Western.', photos: ['/faozia.jpg', '/faozia.jpg', '/faozia.jpg'], pos: ['50% 20%', '50% 45%', '50% 70%'], color: 'var(--clay)' },
-  { caption: 'Hackathons', note: 'Organizing Ignition Hacks and competing whenever I can.', photos: [], color: 'var(--sage)' },
-  { caption: 'Women+ in Tech', note: 'Mentorship, workshops and a lot of event planning.', photos: [], color: 'var(--mist)' },
-  { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--clay)' },
-  { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--sage)' },
-];
 
 
 // ============================================================================
@@ -247,42 +237,6 @@ function useActiveIndex(count) {
 // PAGE
 // ============================================================================
 
-function Strip({ s, i }) {
-  const [flipped, setFlipped] = useState(false);
-  const [flash, setFlash] = useState(0);
-  const frames = [0, 1, 2].map((k) => s.photos[k]);
-  return (
-    <button
-      className={`strip${flipped ? ' flipped' : ''}`}
-      style={{ '--tilt': `${[-3, 2, -1.5, 3, -2][i % 5]}deg`, '--c': s.color }}
-      onClick={() => {
-        setFlash((n) => n + 1);
-        setFlipped((f) => !f);
-      }}
-      aria-label={`${s.caption}. ${s.note}`}
-    >
-      <span className="strip-inner">
-        <span className="strip-front">
-          {frames.map((src, k) =>
-            src ? (
-              <img key={k} src={src} alt="" style={{ objectPosition: (s.pos && s.pos[k]) || 'center' }} />
-            ) : (
-              <span key={k} className="frame-empty mono">photo {k + 1}</span>
-            )
-          )}
-          <span className="strip-cap serif">{s.caption}</span>
-        </span>
-        <span className="strip-back">
-          <span className="serif">{s.caption}</span>
-          <span>{s.note}</span>
-          <span className="mono small">tap to flip back</span>
-        </span>
-      </span>
-      {flash > 0 && <span key={flash} className="flash" />}
-    </button>
-  );
-}
-
 function App() {
   useScrollFx();
   useReveal();
@@ -298,7 +252,6 @@ function App() {
             <a href="#experience" className="nav-wide">Experience</a>
             <a href="#projects">Projects</a>
             <a href="#game" className="nav-extra">Game</a>
-            <a href="#life" className="nav-extra">Life</a>
             <a href="#contact" className="nav-extra">Contact</a>
             <a href={LINKS.resume} target="_blank" rel="noopener noreferrer">Resume</a>
           </nav>
@@ -495,24 +448,6 @@ function App() {
                 </div>
               ))}
             </dl>
-          </div>
-        </section>
-
-        {/* ------------------------------------------------------------ life */}
-        <section className="section life" id="life" data-scroll>
-          <div className="wrap">
-            <div className="life-head reveal">
-              <span className="mono">Photo booth</span>
-              <h2 className="serif">
-                A peek into <span className="riso" data-text="my life">my life</span>
-              </h2>
-              <p>The stuff I do when I'm not coding. Tap a strip to flip it over.</p>
-            </div>
-          </div>
-          <div className="life-track">
-            {LIFE.map((s, i) => (
-              <Strip key={i} s={s} i={i} />
-            ))}
           </div>
         </section>
 
