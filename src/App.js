@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import ShipIt from './ShipIt';
+import React, { useEffect, useRef, useState } from 'react';
+import Pulse from './Pulse';
 
 // ============================================================================
-// CONTENT (edit me!)
+// CONTENT
 // ============================================================================
 
 const LINKS = {
@@ -12,371 +12,542 @@ const LINKS = {
   resume: '/resume.pdf',
 };
 
-// Experience, written as release notes. Newest first.
-const CHANGELOG = [
+const EXPERIENCE = [
   {
-    version: 'v3.0.0',
-    tag: 'next',
+    org: 'TD',
     when: 'Winter 2027',
-    title: 'TD, round three',
-    sub: 'Software Engineering Intern · team to be announced',
-    points: ["Coming back to TD for a third term in a row. I'll fill this in once I'm in it."],
-    stack: [],
+    role: 'Software Engineering Intern',
+    team: 'Team to be announced',
+    color: 'var(--blue)',
+    points: ["I'm returning to TD for the winter term. More here once I start."],
   },
   {
-    version: 'v2.0.0',
-    tag: 'latest',
+    org: 'TD',
     when: 'Fall 2026',
-    title: 'Shipping season at TD',
-    sub: 'Software Engineering Intern · Fraud Detection Platform',
+    role: 'Software Engineering Intern',
+    team: 'Fraud Detection Platform',
+    color: 'var(--pink)',
     points: [
-      'Led 6 production releases of a Java/Maven fraud-detection microservice, upgrading vulnerable direct and transitive dependencies without breaking the build or the shared enterprise libraries',
-      'Shipped each release end to end: peer-reviewed GitHub PRs, artifact publishing, infrastructure updates, and automated deploys through GitHub Actions CI/CD',
-      'Triaged security findings across 4+ fraud services with Veracode SAST/SCA, traced CVEs back to the dependency causing them, fixed what we owned, and documented 50+ risk mitigations',
-      'Kept an eye on every release after it landed using Dynatrace, checking service health and performance in production',
+      'Led production releases of a Java/Maven fraud-detection microservice, upgrading vulnerable direct and transitive dependencies while keeping the build stable and compatible with shared enterprise libraries.',
+      'Took each release end to end: peer-reviewed GitHub pull requests, artifact publishing, infrastructure updates, and automated deployment through GitHub Actions CI/CD.',
+      'Triaged security vulnerabilities across 4+ fraud detection services with Veracode SAST/SCA, traced CVEs to their root-cause dependencies, fixed the components we owned, and documented 50+ risk mitigations.',
+      'Monitored releases in production with Dynatrace.',
     ],
     stack: ['Java', 'Maven', 'GitHub Actions', 'Veracode', 'Dynatrace'],
   },
   {
-    version: 'v1.0.0',
+    org: 'TD',
     when: 'Summer 2026',
-    title: 'First term at TD',
-    sub: 'Software Engineering Intern · Customer Identity & Access Management',
+    role: 'Software Engineering Intern',
+    team: 'Customer Identity & Access Management',
+    color: 'var(--yellow)',
     points: [
-      'Built a QA reconciliation framework for 2,500+ PingAM authentication journeys with deduplication and gap analysis, so nobody had to audit them by hand anymore',
-      'Wrote a Postman Collection Generator that turns authentication graphs into runnable API test workflows (sub-journeys and dynamic callbacks included), cutting setup time by 45%',
-      'Taught a Journey Translator agent to classify nodes and spot patterns across graph types, improving validation accuracy by 33% on messy multi-branch flows',
+      'Built a QA reconciliation framework for 2,500+ PingAM authentication journeys, with deduplication and gap analysis, which replaced manual audits.',
+      'Wrote a Postman Collection Generator that turns authentication graphs into runnable API test workflows, cutting setup time by 45%.',
+      'Improved a machine learning Journey Translator agent with node classification and pattern detection, raising validation accuracy by 33% on complex multi-branch flows.',
     ],
     stack: ['PingAM', 'Postman', 'Python', 'ML'],
   },
   {
-    version: 'v0.9.0',
+    org: 'Aview',
     when: 'Summer 2025',
-    title: 'Front end at Aview',
-    sub: 'Front End Developer · Aview International',
+    role: 'Front End Developer',
+    team: 'Aview International',
+    color: 'var(--blue)',
     points: [
-      'Built a responsive, mobile-first web app in React 18, Next.js 14 and TypeScript, using SSR and SSG to keep it fast for 1,000+ daily users',
-      'Designed a component library in Figma and built it in React + Tailwind, cutting UI inconsistencies by 40% and lifting Lighthouse accessibility scores by 15%',
-      'Shipped 3 production features across 8-week Agile sprints, with lazy loading and code splitting to keep the bundle small',
+      'Built a responsive, mobile-first web app with React 18, Next.js 14 and TypeScript for 1,000+ daily users.',
+      'Designed a component library in Figma and built it in React and Tailwind, reducing UI inconsistencies by 40% and improving Lighthouse accessibility scores by 15%.',
+      'Delivered 3 production features over 8-week Agile sprints.',
     ],
     stack: ['React', 'Next.js', 'TypeScript', 'Tailwind', 'Figma'],
   },
   {
-    version: 'v0.5.0',
+    org: 'RBC',
     when: 'Winter 2025',
-    title: 'ML research at RBC Borealis',
-    sub: "Let's SOLVE It Fellow · RBC Borealis AI",
+    role: "Let's SOLVE It Fellow",
+    team: 'RBC Borealis AI',
+    color: 'var(--pink)',
     points: [
-      'Built an XGBoost regression pipeline on 8,000+ clinical burn-care records with Bayesian hyperparameter tuning, reaching R² = 0.806 and an 80% RMSE drop vs. the baseline',
-      'Used SHAP to explain the model locally and globally, then caught and fixed a distribution shift that was biasing predictions for rarer graft types',
+      'Built an XGBoost model on 8,000+ clinical burn-care records to predict skin graft type, reaching R² = 0.806 with an 80% RMSE reduction over the baseline.',
+      'Used SHAP to explain the model, and found and corrected a distribution shift that was biasing predictions for underrepresented graft types.',
     ],
     stack: ['Python', 'XGBoost', 'SHAP'],
   },
 ];
 
-const SIDE_QUESTS = [
-  {
-    title: 'Women+ in Tech Society',
-    role: 'Vice President · Western',
-    text: 'Built a mentor-matching system for 100+ people, ran workshops on product architecture and system design, and kept 8+ projects moving.',
-  },
-  {
-    title: 'Ignition Hacks',
-    role: 'VP of Sponsorship',
-    text: 'Raised $15,000+ from sponsors like Uber, Amazon and MLH, and looked after 20+ sponsor relationships from cold email to event day.',
-  },
+const LEADERSHIP = [
+  { title: 'Vice President', org: 'Women+ in Tech Society', text: 'Built a mentor-matching system for 100+ participants and ran workshops on product architecture and system design.' },
+  { title: 'VP of Sponsorship', org: 'Ignition Hacks', text: 'Raised $15,000+ from sponsors including Uber, Amazon and MLH.' },
 ];
 
 const PROJECTS = [
   {
-    name: 'GridlockLondon',
-    kind: 'C++ · simulation',
-    description: "10,000+ cars moving through London's road network in real time, with optimized graph algorithms and multi-threaded rendering.",
-    link: 'https://github.com/faoziaabedin/GridlockLondon',
-    row: 'var(--pink)',
+    name: 'MediCure',
+    kind: 'Machine learning · Health',
+    description: 'Predicts skin graft outcomes from 8,000+ burn-care records (R² = 0.806), with SHAP explanations so clinicians can see why the model made each call.',
+    tech: ['Python', 'XGBoost', 'SHAP', 'scikit-learn'],
+    link: 'https://github.com/Millicent-Song/MediCure',
+    bg: 'var(--pink)',
   },
   {
-    name: 'MediCure',
-    kind: 'Python · ML for health',
-    description: 'Predicts skin graft outcomes from 8,000+ burn-care records (R² = 0.806), with SHAP explanations clinicians can actually read.',
-    link: 'https://github.com/Millicent-Song/MediCure',
-    row: '#7fc3ea',
+    name: 'GridlockLondon',
+    kind: 'Simulation',
+    description: "Simulates 10,000+ vehicles across London's road network in real time using graph algorithms and multi-threaded rendering.",
+    tech: ['C++', 'OpenGL', 'Multithreading'],
+    link: 'https://github.com/faoziaabedin/GridlockLondon',
+    bg: 'var(--blue)',
   },
   {
     name: 'CodeTrace',
-    kind: 'TypeScript · VS Code',
-    description: 'Records a coding session as a timeline of snapshots and uses GPT-4 to write up what you did and why.',
+    kind: 'VS Code extension',
+    description: 'Records a coding session as a timeline of snapshots and uses GPT-4 to summarize what changed and why.',
+    tech: ['TypeScript', 'Node.js', 'WebSocket'],
     link: 'https://github.com/faoziaabedin/CodeTrace',
-    row: 'var(--yellow)',
+    bg: 'var(--yellow)',
   },
   {
     name: 'RecipeRemixer',
-    kind: 'FastAPI · React · AI',
-    description: 'Rewrites any recipe around your allergies and diet, with substitutions and nutrition tweaks in seconds.',
+    kind: 'Web app',
+    description: 'Adapts any recipe to your allergies and dietary needs, with substitutions and nutrition changes.',
+    tech: ['Python', 'FastAPI', 'React', 'OpenAI'],
     link: 'https://github.com/faoziaabedin/RecipeRemixer',
-    row: 'var(--pink)',
+    bg: 'var(--paper-2)',
   },
   {
     name: 'Credit Kickstart',
     kind: 'Product case study',
-    description: 'A gamified credit-building app for Gen Z, from user research and the PRD to a go-to-market plan.',
+    description: 'A credit-building app concept for Gen Z, with user research, a PRD and a go-to-market plan.',
+    tech: ['Product', 'User research', 'Figma'],
     link: 'https://drive.google.com/file/d/1TBmB6aespfrIJ8eJgBIpen3INV9Ql95H/view?usp=sharing',
-    row: '#7fc3ea',
+    bg: 'var(--pink)',
   },
 ];
 
-const WINS = [
-  { num: '$7,000', text: 'TD Women in Data Analytics Award, 2025' },
-  { num: 'Top 5', text: 'TD Innovation Challenge' },
-  { num: '1st', text: 'ADA Mentorship Hackathon, 2024' },
-  { num: 'Fellow', text: 'RBC Borealis AI, 2025' },
-  { num: 'STEM/AI', text: 'Accenture Student Leadership Program, 2024' },
+const AWARDS = [
+  { big: '$7,000', text: 'TD Women in Data Analytics Award', year: '2025' },
+  { big: 'Top 5', text: 'TD Innovation Challenge', year: '' },
+  { big: '1st', text: 'ADA Mentorship Hackathon', year: '2024' },
+  { big: 'Fellow', text: 'RBC Borealis AI', year: '2025' },
+  { big: 'STEM/AI', text: 'Accenture Student Leadership Program', year: '2024' },
 ];
 
-// `fall: true` = something I used every day at TD this fall
-const TOOLS = [
-  { t: 'Java', fall: true },
-  { t: 'Maven', fall: true },
-  { t: 'GitHub Actions', fall: true },
-  { t: 'Veracode', fall: true },
-  { t: 'Dynatrace', fall: true },
-  { t: 'Python' },
-  { t: 'TypeScript' },
-  { t: 'React' },
-  { t: 'Next.js' },
-  { t: 'Node.js' },
-  { t: 'C++' },
-  { t: 'SQL' },
-  { t: 'PostgreSQL' },
-  { t: 'Go' },
-  { t: 'Rust' },
-  { t: 'Docker' },
-  { t: 'Tailwind' },
-  { t: 'Figma' },
-  { t: 'XGBoost' },
-  { t: 'SHAP' },
-  { t: 'Postman' },
-  { t: 'Jira' },
+const SKILLS = [
+  { label: 'Languages', items: 'Java, Python, TypeScript, JavaScript, C++, SQL, Go, Rust' },
+  { label: 'Web', items: 'React, Next.js, Node.js, Express, Tailwind, PostgreSQL, MySQL' },
+  { label: 'DevOps & security', items: 'Git, GitHub Actions, Maven, Docker, Veracode, Dynatrace, Vercel' },
+  { label: 'ML & data', items: 'XGBoost, SHAP, Jupyter' },
+  { label: 'Design & process', items: 'Figma, user research, Jira, Agile' },
 ];
+
+// "A peek into my life" photo booth strips.
+// To add photos: put them in public/life/ and list them in `photos`, e.g. '/life/hackathon-1.jpg'.
+// A strip shows up to 3 photos; empty slots show a placeholder.
+const LIFE = [
+  { caption: 'Me!', note: 'Based in Toronto, senior at Western, headed for health tech.', photos: ['/faozia.jpg', '/faozia.jpg', '/faozia.jpg'], pos: ['50% 20%', '50% 45%', '50% 70%'], color: 'var(--pink)' },
+  { caption: 'Hackathons', note: 'Organizing Ignition Hacks and competing whenever I can.', photos: [], color: 'var(--blue)' },
+  { caption: 'Women+ in Tech', note: 'Mentorship, workshops and a lot of event planning.', photos: [], color: 'var(--yellow)' },
+  { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--pink)' },
+  { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--blue)' },
+];
+
+const TICKER = ['Computer Science', 'Psychology', 'Health tech', 'TD', 'Western University', 'Women+ in Tech', 'Hackathons'];
+
+// ============================================================================
+// SCROLL EFFECTS
+// ============================================================================
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+// Sets --p (0..1, how far an element has travelled through the viewport)
+// on every [data-scroll] element, and handles the sideways project scroll.
+function useScrollFx() {
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      document.querySelectorAll('[data-scroll]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        // "exit": 0 while the element sits at the top, 1 once it has scrolled away
+        const p =
+          el.dataset.scroll === 'exit' ? clamp(-(r.top - 57) / r.height) : clamp((vh - r.top) / (vh + r.height));
+        el.style.setProperty('--p', p.toFixed(4));
+      });
+
+      const pin = document.querySelector('.h-pin');
+      const track = document.querySelector('.h-track');
+      if (pin && track) {
+        if (window.innerWidth > 860) {
+          const distance = Math.max(0, track.scrollWidth - window.innerWidth);
+          pin.style.height = `${distance + vh}px`;
+          const r = pin.getBoundingClientRect();
+          const p = clamp(-r.top / Math.max(1, r.height - vh));
+          track.style.transform = `translate3d(${-p * distance}px,0,0)`;
+          pin.style.setProperty('--hp', p.toFixed(4));
+        } else {
+          pin.style.height = '';
+          track.style.transform = '';
+        }
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    // fonts change widths once they load
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+}
+
+// Marks .reveal elements with data-in (not a class, so React re-renders keep it) as they come into view
+function useReveal() {
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.setAttribute('data-in', '');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+// Which experience entry is in the middle of the screen
+function useActiveIndex(count) {
+  const [active, setActive] = useState(0);
+  const refs = useRef([]);
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(Number(e.target.dataset.index));
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    refs.current.slice(0, count).forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, [count]);
+  return [active, refs];
+}
 
 // ============================================================================
 // PAGE
 // ============================================================================
 
-function Entry({ e, defaultOpen }) {
-  const [open, setOpen] = useState(defaultOpen);
+function Strip({ s, i }) {
+  const [flipped, setFlipped] = useState(false);
+  const [flash, setFlash] = useState(0);
+  const frames = [0, 1, 2].map((k) => s.photos[k]);
   return (
-    <div className={`entry${open ? ' open' : ''}`}>
-      <button className="entry-btn" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="version">
-          {e.version}
-          {e.tag && <span className="tag">{e.tag}</span>}
-          <span className="mono" style={{ display: 'block', fontWeight: 400, marginTop: 4, color: 'var(--ink-soft)' }}>
-            {e.when}
-          </span>
-        </span>
-        <span className="entry-title">
-          {e.title}
-          <small>{e.sub}</small>
-        </span>
-        <span className="toggle" aria-hidden="true">+</span>
-      </button>
-      {open && (
-        <div className="entry-body">
-          <ul>
-            {e.points.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-          {e.stack.length > 0 && (
-            <div className="stack">
-              {e.stack.map((s) => (
-                <span key={s} className="pill">{s}</span>
-              ))}
-            </div>
+    <button
+      className={`strip${flipped ? ' flipped' : ''}`}
+      style={{ '--tilt': `${[-3, 2, -1.5, 3, -2][i % 5]}deg`, '--c': s.color }}
+      onClick={() => {
+        setFlash((n) => n + 1);
+        setFlipped((f) => !f);
+      }}
+      aria-label={`${s.caption}. ${s.note}`}
+    >
+      <span className="strip-inner">
+        <span className="strip-front">
+          {frames.map((src, k) =>
+            src ? (
+              <img key={k} src={src} alt="" style={{ objectPosition: (s.pos && s.pos[k]) || 'center' }} />
+            ) : (
+              <span key={k} className="frame-empty mono">photo {k + 1}</span>
+            )
           )}
-        </div>
-      )}
-    </div>
+          <span className="strip-cap serif">{s.caption}</span>
+        </span>
+        <span className="strip-back">
+          <span className="serif">{s.caption}</span>
+          <span>{s.note}</span>
+          <span className="mono small">tap to flip back</span>
+        </span>
+      </span>
+      {flash > 0 && <span key={flash} className="flash" />}
+    </button>
   );
 }
 
 function App() {
+  useScrollFx();
+  useReveal();
+  const [active, expRefs] = useActiveIndex(EXPERIENCE.length);
+  const current = EXPERIENCE[active];
+
   return (
     <>
       <header className="masthead">
         <div className="wrap">
           <a href="#top" className="mono" style={{ fontWeight: 600 }}>Faozia Abedin</a>
-          <span className="mono issue">Issue 03 · Winter 2026 · Toronto</span>
           <nav className="mono">
-            <a href="#play">Play</a>
-            <a href="#changelog">Work</a>
+            <a href="#experience" className="nav-wide">Experience</a>
             <a href="#projects">Projects</a>
-            <a href="#hi" className="nav-extra">Contact</a>
+            <a href="#game" className="nav-extra">Game</a>
+            <a href="#life" className="nav-extra">Life</a>
+            <a href="#contact" className="nav-extra">Contact</a>
+            <a href={LINKS.resume} target="_blank" rel="noopener noreferrer">Resume</a>
           </nav>
         </div>
       </header>
 
       <main id="top">
         {/* ------------------------------------------------------------ hero */}
-        <section className="hero">
-          <div className="wrap">
-            <div className="hero-row">
-              <div>
-                <h1 className="serif">
-                  Faozia <span className="riso" data-text="ships">ships</span>
-                  <br />
-                  things.
-                </h1>
-                <p className="lede">
-                  CS at Western, software engineering intern at TD. I spent this fall getting code safely into
-                  production, and I'm staying on for the <em>winter</em>. Off the clock I organize hackathons and
-                  draw interfaces in Figma.
-                </p>
-                <div className="btns">
-                  <a className="btn btn-solid" href="#play">Play the game ↓</a>
-                  <a className="btn" href={LINKS.resume} target="_blank" rel="noopener noreferrer">Resume</a>
-                  <a className="btn" href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-                  <a className="btn" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <section className="hero" data-scroll="exit">
+          <div className="wrap hero-row">
+            <div className="hero-text">
+              <h1 className="serif hero-name">
+                <span className="line">Hi, I'm</span>
+                <span className="line">
+                  <span className="riso" data-text="Faozia!">Faozia!</span>
+                </span>
+              </h1>
+              <p className="lede">
+                I'm a senior at Western University doing an Honours BSc in Computer Science with a minor in Psychology.
+                I've been in tech since high school, and I've worked at big companies like TD as well as small startups.
+              </p>
+              <p className="lede">
+                Next, I want to break into <em>health tech</em>. My community has given me so much, and I want to give
+                back by helping fix a healthcare system that isn't working for a lot of people.
+              </p>
+              <div className="btns">
+                <a className="btn btn-solid" href={`mailto:${LINKS.email}`}>Email me</a>
+                <a className="btn" href={LINKS.resume} target="_blank" rel="noopener noreferrer">Resume</a>
+                <a className="btn" href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a className="btn" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              </div>
+            </div>
+            <figure className="photo" style={{ margin: 0 }}>
+              <img src="/faozia.jpg" alt="Faozia Abedin" />
+            </figure>
+          </div>
+        </section>
+
+        {/* --------------------------------------------------------- ticker */}
+        <div className="ticker" data-scroll aria-hidden="true">
+          <div className="ticker-row a">
+            {[...TICKER, ...TICKER, ...TICKER].map((t, i) => (
+              <span key={i}>
+                {t}
+                <i>✦</i>
+              </span>
+            ))}
+          </div>
+          <div className="ticker-row b">
+            {[...TICKER, ...TICKER, ...TICKER].reverse().map((t, i) => (
+              <span key={i}>
+                {t}
+                <i>✦</i>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* ------------------------------------------------------ experience */}
+        <section className="section" id="experience">
+          <div className="wrap exp">
+            <aside className="exp-side">
+              <div className="exp-sticky">
+                <span className="mono">Experience</span>
+                <div className="exp-now" key={active}>
+                  <span className="serif exp-org" style={{ color: current.color === 'var(--yellow)' ? 'var(--ink)' : current.color }}>
+                    {current.org}
+                  </span>
+                  <span className="mono">{current.when}</span>
+                </div>
+                <div className="exp-dots">
+                  {EXPERIENCE.map((e, i) => (
+                    <span key={i} className={i === active ? 'on' : ''} />
+                  ))}
                 </div>
               </div>
-              <figure className="photo" style={{ margin: 0 }}>
-                <img src="/faozia.jpg" alt="Faozia Abedin" />
-                <figcaption className="photo-cap mono">fig. 1 · hover me</figcaption>
-              </figure>
-            </div>
-          </div>
-        </section>
+            </aside>
 
-        {/* ------------------------------------------------------------ game */}
-        <section className="section" id="play">
-          <div className="wrap">
-            <div className="head">
-              <span className="mono">01 / Play</span>
-              <h2 className="serif">
-                Ship <span className="riso" data-text="it">it</span>
-              </h2>
-              <p>
-                This fall I owned releases for a fraud-detection service, from pull request to production. Here's the
-                short version. Every hazard is something that actually tried to stop a release.
-              </p>
-            </div>
-            <ShipIt />
-          </div>
-        </section>
-
-        {/* ------------------------------------------------------- changelog */}
-        <section className="section" id="changelog">
-          <div className="wrap">
-            <div className="head">
-              <span className="mono">02 / Work</span>
-              <h2 className="serif">Changelog</h2>
-              <p>Every version of me so far. Tap a release to read the notes.</p>
-            </div>
-            <div className="log">
-              {CHANGELOG.map((e, i) => (
-                <Entry key={e.version} e={e} defaultOpen={i === 1} />
+            <div className="exp-list">
+              {EXPERIENCE.map((e, i) => (
+                <article
+                  key={e.when + e.org}
+                  className={`exp-item reveal${i === active ? ' active' : ''}`}
+                  data-index={i}
+                  ref={(el) => (expRefs.current[i] = el)}
+                >
+                  <span className="mono exp-when">{e.when}</span>
+                  <h3 className="serif">{e.role}</h3>
+                  <p className="exp-team">
+                    {e.org === 'TD' ? 'TD · ' : ''}
+                    {e.team}
+                  </p>
+                  <ul>
+                    {e.points.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                  {e.stack && (
+                    <div className="pills">
+                      {e.stack.map((s) => (
+                        <span key={s} className="pill">{s}</span>
+                      ))}
+                    </div>
+                  )}
+                </article>
               ))}
-            </div>
 
-            <div className="side-quests">
-              <span className="mono">Side quests</span>
-              {SIDE_QUESTS.map((q) => (
-                <div key={q.title}>
-                  <h3>{q.title}</h3>
-                  <p className="mono" style={{ fontSize: 12, marginBottom: 8 }}>{q.role}</p>
-                  <p>{q.text}</p>
-                </div>
-              ))}
+              <div className="leadership reveal">
+                <span className="mono">Leadership</span>
+                {LEADERSHIP.map((l) => (
+                  <div key={l.org}>
+                    <h4 className="serif">{l.org}</h4>
+                    <p className="mono small">{l.title}</p>
+                    <p>{l.text}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
         {/* -------------------------------------------------------- projects */}
-        <section className="section" id="projects">
-          <div className="wrap">
-            <div className="head">
-              <span className="mono">03 / Projects</span>
-              <h2 className="serif">
-                Things I <span className="riso" data-text="made">made</span>
-              </h2>
+        <section className="h-pin" id="projects">
+          <div className="h-sticky">
+            <div className="wrap h-head">
+              <span className="mono">Projects</span>
+              <span className="mono h-hint">keep scrolling →</span>
             </div>
-            <div>
-              {PROJECTS.map((p) => (
+            <div className="h-track">
+              <div className="h-intro">
+                <h2 className="serif">Things I've built</h2>
+                <p>Some for school, some for hackathons, some because I wanted them to exist.</p>
+              </div>
+              {PROJECTS.map((p, i) => (
                 <a
                   key={p.name}
-                  className="index-row"
+                  className="card"
                   href={p.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ '--row': p.row }}
+                  style={{ '--bg': p.bg, '--i': i }}
                 >
-                  <span className="mono kind">{p.kind}</span>
-                  <span className="name">{p.name}</span>
-                  <span className="desc">{p.description}</span>
-                  <span className="arrow" aria-hidden="true">→</span>
+                  <div className="card-top">
+                    <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="mono">{p.kind}</span>
+                  </div>
+                  <h3 className="serif">{p.name}</h3>
+                  <p>{p.description}</p>
+                  <div className="pills">
+                    {p.tech.map((t) => (
+                      <span key={t} className="pill">{t}</span>
+                    ))}
+                  </div>
+                  <span className="card-link mono">View →</span>
                 </a>
               ))}
+            </div>
+            <div className="h-progress">
+              <span />
             </div>
           </div>
         </section>
 
-        {/* ------------------------------------------------------------ wins */}
-        <section className="section" id="wins">
+        {/* ------------------------------------------------------------ game */}
+        <section className="section" id="game">
           <div className="wrap">
-            <div className="head">
-              <span className="mono">04 / Wins</span>
-              <h2 className="serif">The good news</h2>
+            <div className="game-head reveal">
+              <span className="mono">A small game</span>
+              <h2 className="serif">Keep the beat</h2>
+              <p>
+                Since health tech is where I'm headed, here's a little heart monitor to play with. Tap along with the
+                heartbeat and see how steady you can keep it.
+              </p>
+            </div>
+            <div className="reveal">
+              <Pulse />
             </div>
           </div>
+        </section>
+
+        {/* ---------------------------------------------------------- awards */}
+        <section className="section" id="awards">
           <div className="wrap">
-            <div className="wins">
-              {WINS.map((w) => (
-                <div key={w.text} className="win">
-                  <span className="num">{w.num}</span>
-                  <p>{w.text}</p>
+            <span className="mono">Awards</span>
+            <div className="awards">
+              {AWARDS.map((a, i) => (
+                <div key={a.text} className="award reveal" style={{ transitionDelay: `${i * 80}ms` }}>
+                  <span className="serif award-big">{a.big}</span>
+                  <p>
+                    {a.text}
+                    {a.year && <span className="mono"> {a.year}</span>}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* --------------------------------------------------------- toolbox */}
-        <section className="section" id="tools">
+        {/* ---------------------------------------------------------- skills */}
+        <section className="section" id="skills">
           <div className="wrap">
-            <div className="head">
-              <span className="mono">05 / Tools</span>
-              <h2 className="serif">What I reach for</h2>
-            </div>
-            <p className="tools">
-              {TOOLS.map((x, i) => (
-                <React.Fragment key={x.t}>
-                  <span className={x.fall ? 'fall' : ''}>{x.t}</span>
-                  {i < TOOLS.length - 1 ? ', ' : '.'}
-                </React.Fragment>
+            <span className="mono">Skills</span>
+            <dl className="skills">
+              {SKILLS.map((s) => (
+                <div key={s.label} className="reveal">
+                  <dt className="serif">{s.label}</dt>
+                  <dd>{s.items}</dd>
+                </div>
               ))}
-            </p>
-            <p className="tools-key mono">
-              <b>highlighted</b> = what I used every day at TD this fall
-            </p>
+            </dl>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------------ life */}
+        <section className="section life" id="life" data-scroll>
+          <div className="wrap">
+            <div className="life-head reveal">
+              <span className="mono">Photo booth</span>
+              <h2 className="serif">
+                A peek into <span className="riso" data-text="my life">my life</span>
+              </h2>
+              <p>The stuff I do when I'm not coding. Tap a strip to flip it over.</p>
+            </div>
+          </div>
+          <div className="life-track">
+            {LIFE.map((s, i) => (
+              <Strip key={i} s={s} i={i} />
+            ))}
           </div>
         </section>
 
         {/* --------------------------------------------------------- contact */}
-        <section className="contact" id="hi">
+        <section className="contact" id="contact" data-scroll>
           <div className="wrap">
-            <span className="mono">06 / Contact</span>
+            <span className="mono">Contact</span>
             <a className="hello serif" href={`mailto:${LINKS.email}`}>
-              Say <span className="riso" data-text="hi.">hi.</span>
+              Say <span className="riso" data-text="hi!">hi!</span>
             </a>
+            <p className="contact-note">
+              I'd love to hear from you, especially if you're working on something in health tech.
+            </p>
             <div className="contact-row">
               <div className="btns">
-                <a className="btn btn-solid" href={`mailto:${LINKS.email}`}>Email me</a>
+                <a className="btn btn-solid" href={`mailto:${LINKS.email}`}>{LINKS.email}</a>
                 <a className="btn" href={LINKS.resume} target="_blank" rel="noopener noreferrer">Resume</a>
                 <a className="btn" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
                 <a className="btn" href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
               </div>
-              <span className="mono colophon">Printed in Toronto · © {new Date().getFullYear()} Faozia Abedin</span>
+              <span className="mono colophon">Toronto · © {new Date().getFullYear()} Faozia Abedin</span>
             </div>
           </div>
         </section>
