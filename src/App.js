@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Pulse from './Pulse';
+import ProjectPic from './ProjectPics';
 
 // ============================================================================
 // CONTENT
@@ -143,14 +144,13 @@ const SKILLS = [
 // To add photos: put them in public/life/ and list them in `photos`, e.g. '/life/hackathon-1.jpg'.
 // A strip shows up to 3 photos; empty slots show a placeholder.
 const LIFE = [
-  { caption: 'Me!', note: 'Based in Toronto, senior at Western, headed for health tech.', photos: ['/faozia.jpg', '/faozia.jpg', '/faozia.jpg'], pos: ['50% 20%', '50% 45%', '50% 70%'], color: 'var(--clay)' },
+  { caption: 'Me!', note: 'Based in Toronto, senior at Western.', photos: ['/faozia.jpg', '/faozia.jpg', '/faozia.jpg'], pos: ['50% 20%', '50% 45%', '50% 70%'], color: 'var(--clay)' },
   { caption: 'Hackathons', note: 'Organizing Ignition Hacks and competing whenever I can.', photos: [], color: 'var(--sage)' },
   { caption: 'Women+ in Tech', note: 'Mentorship, workshops and a lot of event planning.', photos: [], color: 'var(--mist)' },
   { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--clay)' },
   { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--sage)' },
 ];
 
-const TICKER = ['Computer Science', 'Psychology', 'Health tech', 'TD', 'Western University', 'Women+ in Tech', 'Hackathons'];
 
 // ============================================================================
 // SCROLL EFFECTS
@@ -319,11 +319,11 @@ function App() {
               </h1>
               <p className="lede">
                 I'm a senior at Western University doing an Honours BSc in Computer Science with a minor in Psychology.
-                I've been in tech since high school, and I've worked at big companies like TD as well as small startups.
+                I've been in tech since high school, and I've worked at big companies like TD as well as ground level startups.
               </p>
               <p className="lede">
-                Next, I want to break into <em>health tech</em>. My community has given me so much, and I want to give
-                back by helping fix a healthcare system that isn't working for a lot of people.
+                My community has given me so much, and I want to use my skills to <em>give back</em>. Health tech is
+                one place I'd love to do that, but really I just want to build things that help people.
               </p>
               <div className="btns">
                 <a className="btn btn-solid" href={`mailto:${LINKS.email}`}>Email me</a>
@@ -336,30 +336,10 @@ function App() {
               <div className="photo-frame">
                 <img src="/faozia.jpg" alt="Faozia Abedin" />
               </div>
-              <span className="photo-tag">Headed for health tech</span>
+              <span className="photo-tag">Here to give back</span>
             </figure>
           </div>
         </section>
-
-        {/* --------------------------------------------------------- ticker */}
-        <div className="ticker" data-scroll aria-hidden="true">
-          <div className="ticker-row a">
-            {[...TICKER, ...TICKER, ...TICKER].map((t, i) => (
-              <span key={i}>
-                {t}
-                <i>✦</i>
-              </span>
-            ))}
-          </div>
-          <div className="ticker-row b">
-            {[...TICKER, ...TICKER, ...TICKER].reverse().map((t, i) => (
-              <span key={i}>
-                {t}
-                <i>✦</i>
-              </span>
-            ))}
-          </div>
-        </div>
 
         {/* ------------------------------------------------------ experience */}
         <section className="section" id="experience">
@@ -449,6 +429,9 @@ function App() {
                     <span className="mono">{String(i + 1).padStart(2, '0')}</span>
                     <span className="mono">{p.kind}</span>
                   </div>
+                  <div className="card-pic">
+                    <ProjectPic project={p} />
+                  </div>
                   <h3 className="serif">{p.name}</h3>
                   <p>{p.description}</p>
                   <div className="pills">
@@ -473,7 +456,7 @@ function App() {
               <span className="mono">A small game</span>
               <h2 className="serif">Keep the beat</h2>
               <p>
-                Since health tech is where I'm headed, here's a little heart monitor to play with. Tap along with the
+                Here's a little heart monitor to play with. Tap along with the
                 heartbeat and see how steady you can keep it.
               </p>
             </div>
@@ -542,7 +525,7 @@ function App() {
               Say <span className="riso" data-text="hi!">hi!</span>
             </a>
             <p className="contact-note">
-              I'd love to hear from you, especially if you're working on something in health tech.
+              I'd love to hear from you, especially if you're building something that helps people.
             </p>
             <div className="contact-row">
               <div className="btns">

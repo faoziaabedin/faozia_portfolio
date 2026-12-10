@@ -381,7 +381,9 @@ a {
 }
 
 .exp-org {
-  font-size: clamp(90px, 11vw, 160px);
+  font-size: clamp(64px, 7.2vw, 108px);
+  max-width: 100%;
+  overflow-wrap: anywhere;
   line-height: 0.85;
   margin-bottom: 10px;
 }
@@ -580,10 +582,35 @@ a {
 }
 
 .card h3 {
-  font-size: 46px;
+  font-size: 40px;
   overflow-wrap: anywhere;
-  margin: auto 0 14px;
-  padding-top: 40px;
+  margin: auto 0 10px;
+  padding-top: 18px;
+}
+
+.card-pic {
+  margin-top: 16px;
+  height: 180px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.card[style*='--mist'] .card-pic,
+.card[style*='--paper-2'] .card-pic {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.card-pic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .card p {
@@ -639,8 +666,11 @@ a {
     transform: none;
   }
   .card h3 {
-    font-size: 44px;
-    padding-top: 24px;
+    font-size: 40px;
+    padding-top: 18px;
+  }
+  .card-pic {
+    height: 160px;
   }
 }
 
@@ -1069,4 +1099,64 @@ a {
 
 .btn-solid:hover {
   color: var(--paper);
+}
+
+/* ----- project card pictures ---------------------------------------------- */
+
+.pic-grow,
+.pic-rise {
+  transform-box: fill-box;
+  animation: pic-grow 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite alternate;
+}
+.pic-grow {
+  transform-origin: left center;
+}
+.pic-rise {
+  transform-origin: center bottom;
+  animation-name: pic-rise;
+}
+@keyframes pic-grow {
+  from { transform: scaleX(0.55); }
+}
+@keyframes pic-rise {
+  from { transform: scaleY(0.4); }
+}
+.pic-draw {
+  stroke-dasharray: 220;
+  animation: pic-draw 2.4s linear infinite;
+}
+@keyframes pic-draw {
+  from { stroke-dashoffset: 220; }
+  to { stroke-dashoffset: -220; }
+}
+.pic-car-x {
+  animation: pic-car-x 6s linear infinite;
+}
+@keyframes pic-car-x {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(420px); }
+}
+.pic-car-y {
+  animation: pic-car-y 4.5s linear infinite;
+}
+@keyframes pic-car-y {
+  from { transform: translateY(-30px); }
+  to { transform: translateY(200px); }
+}
+.pic-blink {
+  animation: pic-blink 1s steps(1) infinite;
+}
+@keyframes pic-blink {
+  50% { opacity: 0; }
+}
+.pic-bob {
+  animation: pic-bob 1.8s ease-in-out infinite alternate;
+}
+@keyframes pic-bob {
+  to { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-pic * {
+    animation: none !important;
+  }
 }
