@@ -4,21 +4,22 @@
 
 /* ---------------------------------------------------------------------------
    Faozia Abedin
-   two spot inks (pink + blue) on paper, with things that move as you scroll
+   warm cream, sage and clay, an editorial serif, and things that move as you scroll
 --------------------------------------------------------------------------- */
 
 :root {
-  --paper: #f3eee4;
-  --paper-2: #ebe4d6;
-  --ink: #1b1a1f;
-  --ink-soft: #57535e;
-  --pink: #ff48b0;
-  --blue: #0078bf;
-  --yellow: #ffe14d;
-  --rule: 1.5px solid var(--ink);
-  --serif: 'Instrument Serif', Georgia, serif;
-  --sans: 'Schibsted Grotesk', system-ui, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --paper: #f4f1ea;
+  --paper-2: #ebe6db;
+  --ink: #23302a;
+  --ink-soft: #56625b;
+  --clay: #c2643f;
+  --sage: #5f7f6a;
+  --mist: #b9cbb8;
+  --line: rgba(35, 48, 42, 0.16);
+  --rule: 1px solid var(--line);
+  --serif: 'Newsreader', Georgia, serif;
+  --sans: 'Manrope', system-ui, sans-serif;
+  --mono: 'Manrope', system-ui, sans-serif;
 }
 
 html {
@@ -34,26 +35,14 @@ body {
   margin: 0;
   font-family: var(--sans);
   font-size: 17px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--ink);
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
 
-/* paper grain */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 100;
-  opacity: 0.28;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 ::selection {
-  background: var(--yellow);
+  background: var(--mist);
   color: var(--ink);
 }
 
@@ -62,8 +51,9 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--clay);
   outline-offset: 3px;
+  border-radius: 6px;
 }
 
 .wrap {
@@ -72,44 +62,28 @@ a {
   padding: 0 28px;
 }
 
+/* small uppercase labels */
 .mono {
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .serif {
   font-family: var(--serif);
   font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 0.92;
+  letter-spacing: -0.025em;
+  line-height: 0.95;
 }
 
-/* misregistered two-ink text: pink plate + blue plate, multiplied */
+/* the italic accent word */
 .riso {
-  position: relative;
   display: inline-block;
   white-space: nowrap;
-  color: var(--pink);
+  color: var(--sage);
   font-style: italic;
-}
-
-.riso::after {
-  content: attr(data-text);
-  position: absolute;
-  left: 0.035em;
-  top: 0.03em;
-  color: var(--blue);
-  mix-blend-mode: multiply;
-  opacity: 0.85;
-  transition: left 0.25s, top 0.25s;
-  pointer-events: none;
-}
-
-.riso:hover::after {
-  left: -0.05em;
-  top: -0.02em;
 }
 
 /* ----- masthead ------------------------------------------------------------ */
@@ -141,7 +115,7 @@ a {
 }
 
 .masthead nav a:hover {
-  color: var(--pink);
+  color: var(--clay);
 }
 
 @media (max-width: 700px) {
@@ -165,14 +139,13 @@ a {
 .btn {
   display: inline-flex;
   align-items: center;
-  padding: 12px 18px;
-  border: var(--rule);
+  padding: 13px 22px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
   text-decoration: none;
-  font-family: var(--mono);
-  font-size: 13px;
+  font-family: var(--sans);
+  font-size: 15px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   transition: background 0.15s, color 0.15s, transform 0.15s;
 }
 
@@ -183,13 +156,13 @@ a {
 }
 
 .btn-solid {
-  background: var(--pink);
-  border-color: var(--pink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .btn-solid:hover {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--sage);
+  border-color: var(--sage);
 }
 
 .pills {
@@ -200,10 +173,12 @@ a {
 }
 
 .pill {
-  font-family: var(--mono);
-  font-size: 12px;
-  padding: 3px 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 3px 11px;
   border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0.85;
 }
 
 .section {
@@ -265,8 +240,8 @@ a {
 
 .lede em {
   font-family: var(--serif);
-  font-size: 1.2em;
-  color: var(--blue);
+  font-size: 1.15em;
+  color: var(--sage);
 }
 
 .hero .btns {
@@ -275,15 +250,27 @@ a {
 
 .photo {
   position: relative;
-  aspect-ratio: 4 / 5;
   width: 100%;
   max-width: 420px;
   justify-self: end;
-  overflow: hidden;
-  background: var(--pink);
-  border: var(--rule);
-  transform: translateY(calc(var(--p) * -90px)) rotate(calc(2deg - var(--p) * 8deg));
+  transform: translateY(calc(var(--p) * -90px)) rotate(calc(var(--p) * -4deg));
   will-change: transform;
+}
+
+.photo::before {
+  content: '';
+  position: absolute;
+  inset: 34px -26px -26px 34px;
+  background: var(--mist);
+  border-radius: 14px;
+  transform: translate(calc(var(--p) * 30px), calc(var(--p) * 40px));
+}
+
+.photo-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
 }
 
 .photo img {
@@ -292,43 +279,19 @@ a {
   width: 100%;
   height: 115%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.2) brightness(1.05);
-  mix-blend-mode: multiply;
   transform: translateY(calc(var(--p) * -13%));
-  transition: filter 0.5s;
 }
 
-.photo::before {
-  content: '';
+.photo-tag {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--blue);
-  mix-blend-mode: screen;
-  opacity: 0.35;
-  pointer-events: none;
-  transition: opacity 0.5s;
-}
-
-.photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background-image: radial-gradient(rgba(27, 26, 31, 0.32) 0.9px, transparent 1.1px);
-  background-size: 5px 5px;
-  pointer-events: none;
-  transition: opacity 0.5s;
-}
-
-.photo:hover img {
-  filter: none;
-  mix-blend-mode: normal;
-}
-
-.photo:hover::before,
-.photo:hover::after {
-  opacity: 0;
+  right: -14px;
+  bottom: 30px;
+  background: var(--clay);
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 @media (max-width: 860px) {
@@ -369,7 +332,7 @@ a {
   font-size: 0.45em;
   vertical-align: middle;
   padding-left: 28px;
-  color: var(--pink);
+  color: var(--clay);
 }
 
 .ticker-row.a {
@@ -379,7 +342,11 @@ a {
 .ticker-row.b {
   transform: translateX(calc(-45% + var(--p) * 40%));
   font-style: italic;
-  color: var(--blue);
+  color: var(--sage);
+}
+
+.ticker-row.a {
+  color: var(--ink);
 }
 
 .ticker-row.b i {
@@ -427,13 +394,13 @@ a {
 .exp-dots span {
   width: 10px;
   height: 10px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--ink-soft);
   border-radius: 50%;
   transition: background 0.2s, transform 0.2s;
 }
 
 .exp-dots span.on {
-  background: var(--pink);
+  background: var(--clay);
   transform: scale(1.3);
 }
 
@@ -472,7 +439,7 @@ a {
 }
 
 .exp-item li::marker {
-  color: var(--pink);
+  color: var(--clay);
 }
 
 @media (min-width: 861px) {
@@ -590,8 +557,8 @@ a {
   width: 400px;
   min-height: min(60vh, 520px);
   box-sizing: border-box;
-  padding: 24px;
-  border: var(--rule);
+  padding: 26px;
+  border-radius: 16px;
   background: var(--bg);
   text-decoration: none;
   display: flex;
@@ -613,7 +580,8 @@ a {
 }
 
 .card h3 {
-  font-size: 54px;
+  font-size: 46px;
+  overflow-wrap: anywhere;
   margin: auto 0 14px;
   padding-top: 40px;
 }
@@ -626,7 +594,9 @@ a {
   margin-top: 22px;
 }
 
-.card[style*='--blue'] {
+.card[style*='--sage'],
+.card[style*='--clay'],
+.card[style*='--ink'] {
   color: var(--paper);
 }
 
@@ -634,7 +604,7 @@ a {
   margin: 0 auto;
   width: min(1144px, calc(100% - 56px));
   height: 2px;
-  background: rgba(27, 26, 31, 0.15);
+  background: var(--line);
 }
 
 .h-progress span {
@@ -692,8 +662,9 @@ a {
 }
 
 .pulse {
-  border: var(--rule);
-  background: #1b1a1f;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1f2a24;
   color: var(--paper);
 }
 
@@ -701,11 +672,11 @@ a {
   display: flex;
   justify-content: space-between;
   padding: 10px 14px;
-  border-bottom: 1px solid rgba(243, 238, 228, 0.2);
+  border-bottom: 1px solid rgba(244, 241, 234, 0.14);
 }
 
 .heart {
-  color: var(--pink);
+  color: var(--clay);
   display: inline-block;
 }
 
@@ -741,7 +712,7 @@ a {
   justify-content: center;
   text-align: center;
   padding: 20px;
-  background: rgba(27, 26, 31, 0.72);
+  background: rgba(31, 42, 36, 0.78);
   pointer-events: none;
 }
 
@@ -757,7 +728,7 @@ a {
 }
 
 .pulse-cta {
-  color: var(--yellow);
+  color: #e9b89f;
 }
 
 /* ----- awards -------------------------------------------------------------- */
@@ -781,11 +752,11 @@ a {
 }
 
 .award:nth-child(odd) .award-big {
-  color: var(--pink);
+  color: var(--clay);
 }
 
 .award:nth-child(even) .award-big {
-  color: var(--blue);
+  color: var(--sage);
 }
 
 .award p {
@@ -952,9 +923,10 @@ a {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background: #fbf8f2;
-  border: var(--rule);
-  box-shadow: 6px 8px 0 rgba(27, 26, 31, 0.12);
+  background: #fdfbf7;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(35, 48, 42, 0.12);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -984,7 +956,7 @@ a {
   display: grid;
   place-items: center;
   background: var(--c);
-  opacity: 0.85;
+  opacity: 0.55;
   font-size: 11px;
 }
 
@@ -1047,4 +1019,54 @@ a {
   .life-track {
     transform: none !important;
   }
+}
+
+/* ----- sage calm touches --------------------------------------------------- */
+
+.brand {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.masthead nav.mono {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.kicker,
+.section > .wrap > span.mono,
+.life-head > .mono,
+.game-head > .mono,
+.exp-sticky > .mono,
+.h-head > .mono:first-child,
+.contact .wrap > .mono,
+.leadership > .mono {
+  color: var(--clay);
+}
+
+.kicker {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.hero-name {
+  font-weight: 400;
+}
+
+.exp-when {
+  color: var(--clay);
+}
+
+.exp-item h3,
+.card h3,
+.h-intro h2,
+.game-head h2,
+.life-head h2 {
+  font-weight: 400;
+}
+
+.btn-solid:hover {
+  color: var(--paper);
 }

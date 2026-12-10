@@ -12,13 +12,13 @@ const PERFECT = 0.07;
 const GOOD = 0.14;
 
 const C = {
-  bg: '#1b1a1f',
-  grid: 'rgba(243,238,228,0.07)',
-  line: 'rgba(243,238,228,0.55)',
-  pink: '#ff48b0',
-  blue: '#5fb4ea',
-  yellow: '#ffe14d',
-  paper: '#f3eee4',
+  bg: '#1f2a24',
+  grid: 'rgba(244,241,234,0.06)',
+  line: 'rgba(244,241,234,0.55)',
+  pink: '#e8875f', // perfect: warm clay
+  blue: '#9cc5a8', // good: soft sage
+  yellow: '#e9d8a6', // target line
+  paper: '#f4f1ea',
 };
 
 function makeSchedule() {
@@ -199,7 +199,7 @@ export default function Pulse() {
 
       // the trace: color each beat by how it was hit
       const colorFor = (b) =>
-        b.result === 'perfect' ? C.pink : b.result === 'good' ? C.blue : b.result === 'miss' ? 'rgba(243,238,228,0.25)' : C.line;
+        b.result === 'perfect' ? C.pink : b.result === 'good' ? C.blue : b.result === 'miss' ? 'rgba(244,241,234,0.22)' : C.line;
       ctx.lineWidth = 2.2;
       ctx.lineJoin = 'round';
       let prevColor = null;

@@ -18,7 +18,7 @@ const EXPERIENCE = [
     when: 'Winter 2027',
     role: 'Software Engineering Intern',
     team: 'Team to be announced',
-    color: 'var(--blue)',
+    color: 'var(--sage)',
     points: ["I'm returning to TD for the winter term. More here once I start."],
   },
   {
@@ -26,7 +26,7 @@ const EXPERIENCE = [
     when: 'Fall 2026',
     role: 'Software Engineering Intern',
     team: 'Fraud Detection Platform',
-    color: 'var(--pink)',
+    color: 'var(--clay)',
     points: [
       'Led production releases of a Java/Maven fraud-detection microservice, upgrading vulnerable direct and transitive dependencies while keeping the build stable and compatible with shared enterprise libraries.',
       'Took each release end to end: peer-reviewed GitHub pull requests, artifact publishing, infrastructure updates, and automated deployment through GitHub Actions CI/CD.',
@@ -40,7 +40,7 @@ const EXPERIENCE = [
     when: 'Summer 2026',
     role: 'Software Engineering Intern',
     team: 'Customer Identity & Access Management',
-    color: 'var(--yellow)',
+    color: 'var(--mist)',
     points: [
       'Built a QA reconciliation framework for 2,500+ PingAM authentication journeys, with deduplication and gap analysis, which replaced manual audits.',
       'Wrote a Postman Collection Generator that turns authentication graphs into runnable API test workflows, cutting setup time by 45%.',
@@ -53,7 +53,7 @@ const EXPERIENCE = [
     when: 'Summer 2025',
     role: 'Front End Developer',
     team: 'Aview International',
-    color: 'var(--blue)',
+    color: 'var(--sage)',
     points: [
       'Built a responsive, mobile-first web app with React 18, Next.js 14 and TypeScript for 1,000+ daily users.',
       'Designed a component library in Figma and built it in React and Tailwind, reducing UI inconsistencies by 40% and improving Lighthouse accessibility scores by 15%.',
@@ -66,7 +66,7 @@ const EXPERIENCE = [
     when: 'Winter 2025',
     role: "Let's SOLVE It Fellow",
     team: 'RBC Borealis AI',
-    color: 'var(--pink)',
+    color: 'var(--clay)',
     points: [
       'Built an XGBoost model on 8,000+ clinical burn-care records to predict skin graft type, reaching R² = 0.806 with an 80% RMSE reduction over the baseline.',
       'Used SHAP to explain the model, and found and corrected a distribution shift that was biasing predictions for underrepresented graft types.',
@@ -87,7 +87,7 @@ const PROJECTS = [
     description: 'Predicts skin graft outcomes from 8,000+ burn-care records (R² = 0.806), with SHAP explanations so clinicians can see why the model made each call.',
     tech: ['Python', 'XGBoost', 'SHAP', 'scikit-learn'],
     link: 'https://github.com/Millicent-Song/MediCure',
-    bg: 'var(--pink)',
+    bg: 'var(--sage)',
   },
   {
     name: 'GridlockLondon',
@@ -95,7 +95,7 @@ const PROJECTS = [
     description: "Simulates 10,000+ vehicles across London's road network in real time using graph algorithms and multi-threaded rendering.",
     tech: ['C++', 'OpenGL', 'Multithreading'],
     link: 'https://github.com/faoziaabedin/GridlockLondon',
-    bg: 'var(--blue)',
+    bg: 'var(--clay)',
   },
   {
     name: 'CodeTrace',
@@ -103,7 +103,7 @@ const PROJECTS = [
     description: 'Records a coding session as a timeline of snapshots and uses GPT-4 to summarize what changed and why.',
     tech: ['TypeScript', 'Node.js', 'WebSocket'],
     link: 'https://github.com/faoziaabedin/CodeTrace',
-    bg: 'var(--yellow)',
+    bg: 'var(--mist)',
   },
   {
     name: 'RecipeRemixer',
@@ -119,7 +119,7 @@ const PROJECTS = [
     description: 'A credit-building app concept for Gen Z, with user research, a PRD and a go-to-market plan.',
     tech: ['Product', 'User research', 'Figma'],
     link: 'https://drive.google.com/file/d/1TBmB6aespfrIJ8eJgBIpen3INV9Ql95H/view?usp=sharing',
-    bg: 'var(--pink)',
+    bg: 'var(--ink)',
   },
 ];
 
@@ -143,11 +143,11 @@ const SKILLS = [
 // To add photos: put them in public/life/ and list them in `photos`, e.g. '/life/hackathon-1.jpg'.
 // A strip shows up to 3 photos; empty slots show a placeholder.
 const LIFE = [
-  { caption: 'Me!', note: 'Based in Toronto, senior at Western, headed for health tech.', photos: ['/faozia.jpg', '/faozia.jpg', '/faozia.jpg'], pos: ['50% 20%', '50% 45%', '50% 70%'], color: 'var(--pink)' },
-  { caption: 'Hackathons', note: 'Organizing Ignition Hacks and competing whenever I can.', photos: [], color: 'var(--blue)' },
-  { caption: 'Women+ in Tech', note: 'Mentorship, workshops and a lot of event planning.', photos: [], color: 'var(--yellow)' },
-  { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--pink)' },
-  { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--blue)' },
+  { caption: 'Me!', note: 'Based in Toronto, senior at Western, headed for health tech.', photos: ['/faozia.jpg', '/faozia.jpg', '/faozia.jpg'], pos: ['50% 20%', '50% 45%', '50% 70%'], color: 'var(--clay)' },
+  { caption: 'Hackathons', note: 'Organizing Ignition Hacks and competing whenever I can.', photos: [], color: 'var(--sage)' },
+  { caption: 'Women+ in Tech', note: 'Mentorship, workshops and a lot of event planning.', photos: [], color: 'var(--mist)' },
+  { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--clay)' },
+  { caption: 'Add a hobby', note: 'Tell me what you love doing and I will put it here.', photos: [], color: 'var(--sage)' },
 ];
 
 const TICKER = ['Computer Science', 'Psychology', 'Health tech', 'TD', 'Western University', 'Women+ in Tech', 'Hackathons'];
@@ -293,7 +293,7 @@ function App() {
     <>
       <header className="masthead">
         <div className="wrap">
-          <a href="#top" className="mono" style={{ fontWeight: 600 }}>Faozia Abedin</a>
+          <a href="#top" className="brand">Faozia Abedin</a>
           <nav className="mono">
             <a href="#experience" className="nav-wide">Experience</a>
             <a href="#projects">Projects</a>
@@ -310,6 +310,7 @@ function App() {
         <section className="hero" data-scroll="exit">
           <div className="wrap hero-row">
             <div className="hero-text">
+              <span className="mono kicker">CS + Psychology · Western</span>
               <h1 className="serif hero-name">
                 <span className="line">Hi, I'm</span>
                 <span className="line">
@@ -332,7 +333,10 @@ function App() {
               </div>
             </div>
             <figure className="photo" style={{ margin: 0 }}>
-              <img src="/faozia.jpg" alt="Faozia Abedin" />
+              <div className="photo-frame">
+                <img src="/faozia.jpg" alt="Faozia Abedin" />
+              </div>
+              <span className="photo-tag">Headed for health tech</span>
             </figure>
           </div>
         </section>
@@ -364,7 +368,7 @@ function App() {
               <div className="exp-sticky">
                 <span className="mono">Experience</span>
                 <div className="exp-now" key={active}>
-                  <span className="serif exp-org" style={{ color: current.color === 'var(--yellow)' ? 'var(--ink)' : current.color }}>
+                  <span className="serif exp-org" style={{ color: current.color === 'var(--mist)' ? 'var(--sage)' : current.color }}>
                     {current.org}
                   </span>
                   <span className="mono">{current.when}</span>
