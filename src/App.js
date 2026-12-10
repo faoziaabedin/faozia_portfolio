@@ -1,730 +1,609 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Github, 
-  Linkedin, 
-  Mail, 
-  ExternalLink, 
-  ChevronDown,
-  MapPin,
-  ArrowRight,
-  Code2,
-  Brain,
-  Briefcase,
-  Award,
-  Menu,
-  X
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  Github,
+  Linkedin,
+  Mail,
+  ArrowUpRight,
+  FileText,
+  Sun,
+  Leaf,
+  Snowflake,
 } from 'lucide-react';
 
 // ============================================================================
-// DATA
+// CONTENT (edit me!)
 // ============================================================================
 
-const SOCIAL_LINKS = {
+const LINKS = {
   github: 'https://github.com/faoziaabedin',
   linkedin: 'https://linkedin.com/in/faozia-abedin',
   email: 'faoziaabedin2@gmail.com',
-  location: 'Toronto, Ontario'
+  resume: '/resume.pdf',
 };
+
+// My TD run, one card per term.
+const TD_SEASONS = [
+  {
+    season: 'summer 2026',
+    title: 'Identity & Access',
+    team: 'Customer Identity & Access Management',
+    Icon: Sun,
+    accent: 'var(--butter)',
+    tilt: '-1.5deg',
+    blurb: 'My first term at TD. I built tooling so the team could test thousands of PingAM login journeys without doing it all by hand.',
+    points: [
+      'Built a QA reconciliation framework for 2,500+ PingAM authentication journeys with deduplication and gap analysis, so nobody had to audit them manually anymore',
+      'Wrote a Postman Collection Generator that turns authentication graphs into runnable API test workflows (sub-journeys and dynamic callbacks included), cutting setup time by 45%',
+      'Taught a Journey Translator agent to classify nodes and spot patterns across graph types, improving validation accuracy by 33% on messy multi-branch flows',
+    ],
+    tags: ['PingAM', 'Postman', 'Python', 'ML'],
+  },
+  {
+    season: 'fall 2026',
+    title: 'Shipping season',
+    team: 'Fraud Detection Platform',
+    Icon: Leaf,
+    accent: 'var(--tomato)',
+    tilt: '1deg',
+    blurb: 'This term was all about deploying. I owned releases for a fraud-detection service, from the first pull request all the way to production.',
+    points: [
+      'Led 6 production releases of a Java/Maven fraud-detection microservice, upgrading vulnerable direct and transitive dependencies without breaking the build or the shared enterprise libraries',
+      'Shipped each release end to end: peer-reviewed GitHub PRs, artifact publishing, infrastructure updates, and automated deploys through GitHub Actions CI/CD',
+      'Triaged security findings across 4+ fraud services with Veracode SAST/SCA, traced CVEs back to the dependency causing them, fixed what we owned, and documented 50+ risk mitigations',
+      'Kept an eye on every release after it landed using Dynatrace, checking service health and performance in production',
+    ],
+    tags: ['Java', 'Maven', 'GitHub Actions', 'Veracode', 'Dynatrace'],
+  },
+  {
+    season: 'winter 2027',
+    title: 'Round three!',
+    team: 'Back at TD for another term',
+    Icon: Snowflake,
+    accent: 'var(--sky)',
+    tilt: '-0.8deg',
+    upcoming: true,
+    blurb: "I'm staying at TD for the winter term. Three seasons in a row! I'll add the details here once I'm in it.",
+    points: [],
+    tags: [],
+  },
+];
+
+const BEFORE_TD = [
+  {
+    when: 'may to aug 2025',
+    title: 'Front End Developer',
+    org: 'Aview International',
+    accent: 'var(--mint)',
+    tilt: '-1deg',
+    points: [
+      'Built a responsive, mobile-first web app in React 18, Next.js 14 and TypeScript, using SSR and SSG to keep it fast for 1,000+ daily users',
+      'Designed a component library in Figma and built it in React + Tailwind, cutting UI inconsistencies by 40% and lifting Lighthouse accessibility scores by 15%',
+      'Shipped 3 production features across 8-week Agile sprints with lazy loading and code splitting to keep the bundle small',
+    ],
+  },
+  {
+    when: 'feb to apr 2025',
+    title: "Let's SOLVE It Fellow",
+    org: 'RBC Borealis AI',
+    accent: 'var(--lilac)',
+    tilt: '1.2deg',
+    points: [
+      'Built an XGBoost regression pipeline on 8,000+ clinical burn-care records with Bayesian hyperparameter tuning, reaching R² = 0.806 and an 80% RMSE drop vs. the baseline',
+      'Used SHAP to explain the model locally and globally, then caught and fixed a distribution shift that was biasing predictions for rarer graft types',
+    ],
+  },
+  {
+    when: 'sept 2025 to now',
+    title: 'Vice President',
+    org: 'Women+ in Tech Society',
+    accent: 'var(--pink)',
+    tilt: '0.8deg',
+    points: [
+      'Built a mentor-matching system for 100+ participants and cut coordination time by 30%',
+      'Ran workshops on product architecture and system design (90%+ satisfaction) and kept 8+ projects moving in Jira',
+    ],
+  },
+  {
+    when: 'dec 2024 to aug 2025',
+    title: 'VP of Sponsorship',
+    org: 'Ignition Hacks',
+    accent: 'var(--butter)',
+    tilt: '-1.2deg',
+    points: [
+      'Raised $15,000+ from sponsors like Uber, Amazon and MLH through cold outreach and pitch decks',
+      'Looked after 20+ sponsor relationships and made sure every one of them got the visibility they paid for',
+    ],
+  },
+];
 
 const PROJECTS = [
   {
     name: 'GridlockLondon',
-    type: 'Software',
-    description: 'Simulating 10,000+ vehicles in real-time across London\'s road network using optimized graph algorithms and multi-threaded rendering.',
-    tech: ['C++', 'OpenGL', 'Graph Algorithms', 'Multi-threading'],
-    github: 'https://github.com/faoziaabedin/GridlockLondon',
-    color: '#f472b6'
+    kind: 'C++ sim',
+    description: "Simulates 10,000+ cars moving through London's road network in real time, with optimized graph algorithms and multi-threaded rendering.",
+    tech: ['C++', 'OpenGL', 'Graph algorithms', 'Multithreading'],
+    link: 'https://github.com/faoziaabedin/GridlockLondon',
+    accent: 'var(--pink)',
+    shape: 'flower',
   },
   {
     name: 'MediCure',
-    type: 'ML/AI',
-    description: 'ML pipeline predicting clinical outcomes on 6,000+ patient records, achieving R² = 0.806 with SHAP-based interpretability for healthcare stakeholders.',
-    tech: ['Python', 'XGBoost', 'SHAP', 'Pandas', 'Scikit-learn'],
-    github: 'https://github.com/Millicent-Song/MediCure',
-    color: '#60a5fa'
-  },
-  {
-    name: 'RecipeRemixer',
-    type: 'Software',
-    description: 'Transform any recipe for dietary needs using GPT-4 — handles allergies, substitutions, and nutritional adjustments in seconds.',
-    tech: ['Python', 'OpenAI API', 'FastAPI', 'React'],
-    github: 'https://github.com/faoziaabedin/RecipeRemixer',
-    color: '#81b29a'
+    kind: 'ML / health',
+    description: 'Predicts skin graft outcomes from 8,000+ burn-care records (R² = 0.806), with SHAP explanations so clinicians can see why the model says what it says.',
+    tech: ['Python', 'XGBoost', 'SHAP', 'scikit-learn'],
+    link: 'https://github.com/Millicent-Song/MediCure',
+    accent: 'var(--sky)',
+    shape: 'blob',
   },
   {
     name: 'CodeTrace',
-    type: 'Software',
-    description: 'Interactive debugger that visualizes code execution step-by-step, helping students understand control flow and variable states.',
-    tech: ['TypeScript', 'React', 'AST Parsing', 'Canvas API'],
-    github: 'https://github.com/faoziaabedin/CodeTrace',
-    color: '#f2cc8f'
+    kind: 'VS Code extension',
+    description: 'Records your coding session as a timeline of snapshots and uses GPT-4 to write up what you did and why. Handles 100+ file changes a session without slowing down.',
+    tech: ['TypeScript', 'Node.js', 'WebSocket', 'OpenAI'],
+    link: 'https://github.com/faoziaabedin/CodeTrace',
+    accent: 'var(--butter)',
+    shape: 'star',
+  },
+  {
+    name: 'RecipeRemixer',
+    kind: 'AI app',
+    description: 'Rewrites any recipe around your allergies and diet, with substitutions and nutrition tweaks in a few seconds.',
+    tech: ['Python', 'FastAPI', 'React', 'OpenAI'],
+    link: 'https://github.com/faoziaabedin/RecipeRemixer',
+    accent: 'var(--mint)',
+    shape: 'blob',
   },
   {
     name: 'Credit Kickstart',
-    type: 'Case Study',
-    description: 'Product case study designing a gamified credit-building app for Gen Z — complete with user research, PRD, and go-to-market strategy.',
-    tech: ['Product Strategy', 'User Research', 'Figma', 'Data Analysis'],
-    github: 'https://drive.google.com/file/d/1TBmB6aespfrIJ8eJgBIpen3INV9Ql95H/view?usp=sharing',
-    color: '#a78bfa'
-  }
+    kind: 'Product case study',
+    description: 'A gamified credit-building app for Gen Z, from user research through the PRD to a go-to-market plan.',
+    tech: ['Product', 'User research', 'Figma'],
+    link: 'https://drive.google.com/file/d/1TBmB6aespfrIJ8eJgBIpen3INV9Ql95H/view?usp=sharing',
+    accent: 'var(--lilac)',
+    shape: 'flower',
+  },
 ];
 
-const EXPERIENCE = [
-  {
-    period: 'May 2026 - Present',
-    role: 'Software Engineering Intern',
-    company: 'Toronto Dominion Bank',
-    location: 'Toronto, Ontario',
-    color: '#22c55e',
-    achievements: [
-      'Built a QA reconciliation framework for 1000+ PingAM authentication journeys that tracked coverage gaps, caught duplicate classifications, and flagged missing analyses, giving the team full traceability across QA outputs',
-      'Wrote a Postman Collection Generator that parses PingAM authentication graphs and produces ready-to-run API test workflows, handling sub-journeys, callbacks, and script-generated callbacks, replacing manual collection and environment setup with an automated pipeline',
-      'Added node classification and edge-case handling to a Journey Translator agent by analyzing script-level behavior across authentication graph types, improving validation accuracy by 30% across complex multi-branch login flows'
-    ]
-  },
-  {
-    period: 'Sept 2025 - Present',
-    role: 'Director of Mentorship & Projects',
-    company: 'Women+ in Tech Society',
-    location: 'London, Ontario',
-    color: '#f472b6',
-    achievements: [
-      'Architected scalable mentor-matching system connecting 100+ participants, reducing coordination overhead by 30%',
-      'Delivered technical workshops on product architecture and system design with 90%+ satisfaction scores',
-      'Managed 8+ concurrent project lifecycles using Jira; delivered KPI dashboards to executive stakeholders'
-    ]
-  },
-  {
-    period: 'May 2025 - Aug 2025',
-    role: 'Front End Developer',
-    company: 'Aview International',
-    location: 'Toronto, Ontario',
-    color: '#81b29a',
-    achievements: [
-      'Engineered responsive web app using React 18, Next.js 14, TypeScript with SSR/SSG for 1,000+ daily users',
-      'Built component library with atomic design principles, reducing UI inconsistencies by 40%',
-      'Delivered 3 production features across 8-week Agile sprints with optimized bundle size via lazy loading'
-    ]
-  },
-  {
-    period: 'Jan 2025 - Apr 2025',
-    role: "Let's SOLVE It Fellow",
-    company: 'RBC Borealis AI',
-    location: 'Toronto, Ontario',
-    color: '#f2cc8f',
-    achievements: [
-      'Built predictive ML pipeline using XGBoost on 6,000+ clinical records achieving R² = 0.806',
-      'Integrated SHAP library for feature importance visualizations, identifying and mitigating data bias',
-      'Collaborated with 5-person research team; presented technical reports to 50+ AI researchers'
-    ]
-  },
-  {
-    period: 'Dec 2024 - Aug 2025',
-    role: 'VP of Sponsorship',
-    company: 'Ignition Hacks',
-    location: 'Toronto, Ontario',
-    color: '#a78bfa',
-    achievements: [
-      'Secured $15,000+ in sponsorships from Uber, Amazon, MLH, and other tech industry leaders',
-      'Built and maintained relationships with 20+ potential sponsors through cold outreach and pitch decks',
-      'Coordinated sponsor deliverables and ensured brand visibility across event marketing and attendee communications'
-    ]
-  }
+const BADGES = [
+  { big: '$7,000', small: 'TD Women in Data Analytics Award, 2025', accent: 'var(--mint)', tilt: '-6deg' },
+  { big: 'Top 5', small: 'TD Innovation Challenge', accent: 'var(--butter)', tilt: '4deg' },
+  { big: '1st place', small: 'ADA Mentorship Hackathon, 2024', accent: 'var(--pink)', tilt: '-3deg' },
+  { big: 'Fellow', small: 'RBC Borealis AI, 2025', accent: 'var(--lilac)', tilt: '5deg' },
+  { big: 'STEM / AI', small: 'Accenture Student Leadership Program, 2024', accent: 'var(--sky)', tilt: '-4deg' },
 ];
 
-const SKILLS = [
-  { category: 'Languages', items: ['Python', 'TypeScript', 'C++', 'JavaScript', 'SQL'] },
-  { category: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'Figma'] },
-  { category: 'Backend', items: ['Node.js', 'FastAPI', 'PostgreSQL', 'MongoDB'] },
-  { category: 'ML/AI', items: ['TensorFlow', 'PyTorch', 'XGBoost', 'SHAP'] },
-  { category: 'Product', items: ['User Research', 'Roadmapping', 'A/B Testing', 'PRDs'] },
-  { category: 'Tools', items: ['Git', 'Docker', 'AWS', 'Jira', 'Vercel'] }
+const TOOLBOX = [
+  { label: 'languages', chip: '#ffe3ef', items: ['Java', 'Python', 'TypeScript', 'JavaScript', 'C++', 'SQL', 'Go', 'Rust'] },
+  { label: 'building things', chip: '#fff1c7', items: ['React', 'Next.js', 'Node.js', 'Express', 'Tailwind', 'Qt', 'PostgreSQL', 'MySQL'] },
+  { label: 'shipping things', chip: '#dff7ec', items: ['Git / GitHub', 'GitHub Actions', 'Maven', 'Docker', 'Veracode', 'Dynatrace', 'Vercel'] },
+  { label: 'everything else', chip: '#ece6ff', items: ['XGBoost', 'SHAP', 'Figma', 'Jira', 'Postman', 'GoogleTest', 'User research'] },
 ];
 
-const AWARDS = [
-  { title: 'TD Women in Data Analytics Award', detail: '$7,000', year: '2025' },
-  { title: 'RBC Borealis AI Fellowship', detail: 'Research Fellow', year: '2025' },
-  { title: 'ADA Mentorship Hackathon', detail: '1st Place', year: '2024' },
-  { title: 'Accenture Leadership Program', detail: 'STEM/AI Track', year: '2024' }
-];
+const MARQUEE = ['currently shipping at TD', 'hackathon organizer', 'Figma before code', 'Women+ in Tech', 'CS @ Western', 'fraud detection', 'pop a bubble up top'];
 
 // ============================================================================
-// COMPONENTS
+// LITTLE HELPERS
 // ============================================================================
 
-// Animated text component
-function AnimatedText({ children, delay = 0 }) {
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef(null);
-
+function useReveal() {
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => setIsVisible(true), delay);
-        }
+    const els = document.querySelectorAll('.pop-in');
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('seen');
+            io.unobserve(e.target);
+          }
+        });
       },
-      { threshold: 0.1 }
+      { threshold: 0.12 }
     );
-
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [delay]);
-
-  return (
-    <div
-      ref={ref}
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
-        transition: 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)'
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-// Custom cursor
-function CustomCursor() {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const updatePosition = (e) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-      setIsVisible(true);
-    };
-
-    const handleMouseEnter = (e) => {
-      if (e.target.closest('a, button, [data-hover]')) setIsHovering(true);
-    };
-
-    const handleMouseLeave = (e) => {
-      if (e.target.closest('a, button, [data-hover]')) setIsHovering(false);
-    };
-
-    window.addEventListener('mousemove', updatePosition);
-    document.addEventListener('mouseover', handleMouseEnter);
-    document.addEventListener('mouseout', handleMouseLeave);
-    document.addEventListener('mouseleave', () => setIsVisible(false));
-
-    return () => {
-      window.removeEventListener('mousemove', updatePosition);
-      document.removeEventListener('mouseover', handleMouseEnter);
-      document.removeEventListener('mouseout', handleMouseLeave);
-    };
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
-
-  if (!isVisible) return null;
-
-  return (
-    <div
-      className="fixed pointer-events-none z-[9999]"
-      style={{
-        left: position.x,
-        top: position.y,
-        transform: 'translate(-50%, -50%)',
-      }}
-    >
-      <div
-        className="rounded-full transition-all duration-200"
-        style={{
-          width: isHovering ? '40px' : '8px',
-          height: isHovering ? '40px' : '8px',
-          backgroundColor: isHovering ? '#f472b6' : '#faf7f2',
-          opacity: isHovering ? 0.9 : 1,
-        }}
-      />
-    </div>
-  );
 }
 
-// Project Card
-function ProjectCard({ project, index }) {
-  const [isHovered, setIsHovered] = useState(false);
+const rand = (min, max) => Math.random() * (max - min) + min;
+const POP_WORDS = ['pop!', 'plip', 'boop', 'pop!', 'yay', 'blub'];
+
+function makeBubble(id) {
+  return {
+    id,
+    size: rand(34, 110),
+    left: rand(0, 96),
+    duration: rand(11, 22),
+    delay: -rand(0, 20),
+  };
+}
+
+function Bubbles({ onPop }) {
+  const [bubbles, setBubbles] = useState(() => Array.from({ length: 14 }, (_, i) => makeBubble(i)));
+  const [popped, setPopped] = useState({});
+  const [words, setWords] = useState([]);
+  const fieldRef = useRef(null);
+  const nextId = useRef(100);
+
+  const pop = useCallback(
+    (b, e) => {
+      const rect = fieldRef.current.getBoundingClientRect();
+      const wid = nextId.current++;
+      setWords((w) => [
+        ...w,
+        { id: wid, x: e.clientX - rect.left, y: e.clientY - rect.top, text: POP_WORDS[wid % POP_WORDS.length] },
+      ]);
+      setPopped((p) => ({ ...p, [b.id]: true }));
+      onPop();
+      setTimeout(() => setWords((w) => w.filter((x) => x.id !== wid)), 700);
+      setTimeout(() => {
+        const fresh = makeBubble(nextId.current++);
+        fresh.delay = 0;
+        setBubbles((list) => list.map((x) => (x.id === b.id ? fresh : x)));
+      }, 400);
+    },
+    [onPop]
+  );
 
   return (
-    <a
-      href={project.github}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-hover
-      className="group block rounded-2xl p-6 transition-all duration-300"
-      style={{
-        backgroundColor: isHovered ? project.color + '15' : '#1a1a1a',
-        border: `1px solid ${isHovered ? project.color : '#2a2a2a'}`,
-        transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
-      }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      {/* Type Badge */}
-      <div className="flex items-center justify-between mb-3">
-        <span 
-          className="text-xs font-mono px-2 py-1 rounded"
-          style={{ 
-            backgroundColor: project.color + '20',
-            color: project.color
-          }}
-        >
-          {project.type}
-        </span>
-        <ExternalLink 
-          size={16} 
-          className="transition-all"
-          style={{ 
-            color: isHovered ? project.color : '#5a5a5a',
-            transform: isHovered ? 'translate(2px, -2px)' : 'translate(0, 0)'
+    <div className="bubble-field" ref={fieldRef} aria-hidden="true">
+      {bubbles.map((b) => (
+        <div
+          key={b.id}
+          className={`bubble${popped[b.id] ? ' popped' : ''}`}
+          onClick={(e) => pop(b, e)}
+          style={{
+            width: b.size,
+            height: b.size,
+            left: `${b.left}%`,
+            animationDuration: `${b.duration}s`,
+            animationDelay: `${b.delay}s`,
           }}
         />
-      </div>
-      <h3 
-        className="text-xl font-bold mb-2 transition-colors"
-        style={{ color: isHovered ? project.color : '#faf7f2' }}
-      >
-        {project.name}
-      </h3>
-      <p className="text-sm mb-4 leading-relaxed" style={{ color: '#9a9a9a' }}>
-        {project.description}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {project.tech.map((t, j) => (
-          <span 
-            key={j} 
-            className="text-xs px-2 py-1 rounded-full transition-colors"
-            style={{ 
-              backgroundColor: isHovered ? project.color + '20' : '#2a2a2a',
-              color: isHovered ? project.color : '#7a7a7a'
-            }}
-          >
-            {t}
-          </span>
-        ))}
-      </div>
-    </a>
+      ))}
+      {words.map((w) => (
+        <span key={w.id} className="pop-word" style={{ left: w.x, top: w.y }}>
+          {w.text}
+        </span>
+      ))}
+    </div>
   );
 }
 
-// Experience Card
-function ExperienceCard({ exp, index }) {
+function Squiggle({ color = 'var(--pink)' }) {
   return (
-    <AnimatedText delay={index * 100}>
-      <div 
-        className="rounded-2xl p-6 mb-6 transition-all duration-300 hover:translate-x-2"
-        style={{ 
-          backgroundColor: '#1a1a1a',
-          borderLeft: `4px solid ${exp.color}`
-        }}
-      >
-        <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
-          <div>
-            <h3 className="text-xl font-bold" style={{ color: '#faf7f2' }}>{exp.role}</h3>
-            <p style={{ color: exp.color }}>{exp.company}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-mono" style={{ color: '#6a6a6a' }}>{exp.period}</p>
-            <p className="text-xs" style={{ color: '#5a5a5a' }}>{exp.location}</p>
-          </div>
-        </div>
-        <ul className="space-y-2">
-          {exp.achievements.map((achievement, j) => (
-            <li key={j} className="text-sm flex items-start gap-3" style={{ color: '#9a9a9a' }}>
-              <span 
-                className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
-                style={{ backgroundColor: exp.color }}
-              />
-              {achievement}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </AnimatedText>
+    <svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M4 18 C 30 4, 50 30, 76 16 S 122 4, 148 16 S 196 30, 222 15 S 270 4, 296 16"
+        fill="none"
+        stroke={color}
+        strokeWidth="12"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
+
+function Shape({ type }) {
+  const common = { fill: 'var(--paper)', stroke: 'var(--ink)', strokeWidth: 3, opacity: 0.9 };
+  if (type === 'flower') {
+    return (
+      <svg className="shape" viewBox="0 0 100 100" aria-hidden="true">
+        {[0, 60, 120, 180, 240, 300].map((r) => (
+          <ellipse key={r} cx="50" cy="26" rx="14" ry="22" transform={`rotate(${r} 50 50)`} {...common} />
+        ))}
+        <circle cx="50" cy="50" r="12" fill="var(--butter)" stroke="var(--ink)" strokeWidth="3" />
+      </svg>
+    );
+  }
+  if (type === 'star') {
+    return (
+      <svg className="shape" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 6 L60 38 L94 40 L66 60 L76 94 L50 74 L24 94 L34 60 L6 40 L40 38 Z" strokeLinejoin="round" {...common} />
+      </svg>
+    );
+  }
+  return (
+    <svg className="shape" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M52 8 C74 6 94 24 92 48 C90 72 74 94 50 92 C26 90 8 76 10 52 C12 28 30 10 52 8 Z" {...common} />
+      <circle cx="38" cy="36" r="7" fill="var(--ink)" />
+    </svg>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg width="46" height="28" viewBox="0 0 46 28" aria-hidden="true">
+      <path d="M2 6 C 14 26, 30 26, 42 12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M34 10 L42 12 L40 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// ============================================================================
+// PAGE
+// ============================================================================
 
 function App() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [pops, setPops] = useState(0);
+  const onPop = useCallback(() => setPops((n) => n + 1), []);
+  useReveal();
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navLinks = ['About', 'Experience', 'Projects', 'Contact'];
+  const popNote =
+    pops === 0
+      ? 'psst, the bubbles pop'
+      : pops < 10
+      ? `${pops} bubble${pops === 1 ? '' : 's'} popped`
+      : pops < 30
+      ? `${pops} popped. okay you're having fun`
+      : `${pops}!! the internships are further down, i promise`;
 
   return (
-    <div className="min-h-screen cursor-none" style={{ backgroundColor: '#0f0f0f', color: '#faf7f2' }}>
-      <CustomCursor />
-
-      {/* Navigation */}
-      <nav 
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-        style={{ 
-          backgroundColor: scrolled ? 'rgba(15,15,15,0.9)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(10px)' : 'none',
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <a href="#hero" className="text-xl font-bold" style={{ color: '#faf7f2' }}>
-            faozia<span style={{ color: '#f472b6' }}>.</span>
-          </a>
-          
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map(link => (
-              <a
-                key={link}
-                href={`#${link.toLowerCase()}`}
-                className="text-sm transition-colors hover:text-[#f472b6]"
-                style={{ color: '#9a9a9a' }}
-              >
-                {link}
-              </a>
-            ))}
-            <a
-              href={`mailto:${SOCIAL_LINKS.email}`}
-              className="px-4 py-2 rounded-full text-sm font-medium transition-all hover:scale-105"
-              style={{ backgroundColor: '#f472b6', color: '#0f0f0f' }}
-              onMouseEnter={e => e.target.style.backgroundColor = '#ec4899'}
-              onMouseLeave={e => e.target.style.backgroundColor = '#f472b6'}
-            >
-              Contact Me
-            </a>
-          </div>
-
-          <button 
-            className="md:hidden"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+    <>
+      <nav className="nav" aria-label="Main">
+        <div className="nav-pill">
+          <a href="#top" className="nav-name">faozia</a>
+          <a href="#td">TD</a>
+          <a href="#projects">projects</a>
+          <a href="#shelf" className="nav-hide-sm">wins</a>
+          <a href="#hi">say hi</a>
         </div>
-
-        {mobileMenuOpen && (
-          <div className="md:hidden px-6 py-4" style={{ backgroundColor: '#0f0f0f' }}>
-            {navLinks.map(link => (
-              <a
-                key={link}
-                href={`#${link.toLowerCase()}`}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-3 text-lg"
-              >
-                {link}
-              </a>
-            ))}
-          </div>
-        )}
       </nav>
 
-      {/* Hero Section */}
-      <section id="hero" className="min-h-screen flex items-center pt-20">
-        <div className="max-w-6xl mx-auto px-6 w-full">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+      <main id="top">
+        {/* ------------------------------------------------------------ hero */}
+        <header className="hero">
+          <Bubbles onPop={onPop} />
+          <div className="wrap hero-grid">
             <div>
-              <AnimatedText>
-                <div className="flex items-center gap-2 mb-4">
-                  <Code2 size={18} style={{ color: '#f472b6' }} />
-                  <span className="text-sm font-mono" style={{ color: '#6a6a6a' }}>
-                    Software Engineering • Product • AI/ML
-                  </span>
-                </div>
-              </AnimatedText>
-
-              <AnimatedText delay={100}>
-                <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-                  Hey, it's<br />
-                  <span style={{ color: '#f472b6' }}>Faozia Abedin</span> :)
-                </h1>
-              </AnimatedText>
-
-              <AnimatedText delay={200}>
-                <p className="text-xl mb-8 leading-relaxed" style={{ color: '#9a9a9a' }}>
-                  Creative software developer interested in AI/ML and building products with real impact. Pursuing a <span style={{ color: '#faf7f2' }}>BS Honours Specialization in Computer Science</span> at Western University.
-                </p>
-              </AnimatedText>
-
-              <AnimatedText delay={300}>
-                <div className="flex flex-wrap gap-4 mb-8">
-                  <a
-                    href={`mailto:${SOCIAL_LINKS.email}`}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all hover:scale-105"
-                    style={{ backgroundColor: '#f472b6', color: '#0f0f0f' }}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = '#ec4899'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#f472b6'}
-                  >
-                    Contact Me <ArrowRight size={18} />
-                  </a>
-                  <a
-                    href="#projects"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all hover:scale-105"
-                    style={{ border: '1px solid #3a3a3a', color: '#faf7f2' }}
-                  >
-                    Projects
-                  </a>
-                </div>
-              </AnimatedText>
-
-              <AnimatedText delay={400}>
-                <div className="flex items-center gap-6">
-                  <a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#f472b6]" style={{ color: '#6a6a6a' }}>
-                    <Github size={22} />
-                  </a>
-                  <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#f472b6]" style={{ color: '#6a6a6a' }}>
-                    <Linkedin size={22} />
-                  </a>
-                  <a href={`mailto:${SOCIAL_LINKS.email}`} className="transition-colors hover:text-[#f472b6]" style={{ color: '#6a6a6a' }}>
-                    <Mail size={22} />
-                  </a>
-                </div>
-              </AnimatedText>
+              <span className="status-chip">
+                <span className="status-dot" />
+                SWE intern at TD, fall + winter
+              </span>
+              <h1 className="display">
+                hi, i'm
+                <br />
+                <span className="squiggle">
+                  faozia
+                  <Squiggle />
+                </span>
+                .
+              </h1>
+              <p className="hero-lede">
+                I'm a CS student at <strong>Western</strong> who loves the part where a design turns into something real.
+                Lately that means <strong>shipping releases at TD</strong>, and on weekends it means running hackathons and
+                pushing pixels in Figma.
+              </p>
+              <div className="btn-row">
+                <a className="btn btn-pink" href="#td">
+                  see what i've been up to
+                </a>
+                <a className="btn" href={LINKS.resume} target="_blank" rel="noopener noreferrer">
+                  <FileText size={18} /> resume
+                </a>
+              </div>
+              <div className="icon-row">
+                <a className="icon-btn" href={LINKS.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <Github size={20} />
+                </a>
+                <a className="icon-btn" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <Linkedin size={20} />
+                </a>
+                <a className="icon-btn" href={`mailto:${LINKS.email}`} aria-label="Email">
+                  <Mail size={20} />
+                </a>
+              </div>
+              <p className="pop-count" aria-live="polite">{popNote}</p>
             </div>
 
-            <div className="flex justify-center">
-              <AnimatedText delay={200}>
-                <div className="relative">
-                  <div 
-                    className="w-72 h-80 md:w-80 md:h-96 rounded-2xl overflow-hidden"
-                    style={{ border: '2px solid #2a2a2a' }}
-                  >
-                    <img 
-                      src="/faozia.jpg" 
-                      alt="Faozia Abedin"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  {/* Floating badge */}
-                  <div 
-                    className="absolute -bottom-4 -right-4 px-4 py-2 rounded-full text-sm font-medium"
-                    style={{ backgroundColor: '#f472b6', color: '#0f0f0f' }}
-                  >
-                    CS @ Western
-                  </div>
-                </div>
-              </AnimatedText>
+            <div className="polaroid-spot">
+              <figure className="polaroid" style={{ margin: 0 }}>
+                <span className="tape" />
+                <img src="/faozia.jpg" alt="Faozia smiling" />
+                <figcaption>hi from toronto!</figcaption>
+              </figure>
+              <span className="sticker sticker-western">
+                CS @
+                <br />
+                Western
+              </span>
             </div>
           </div>
+        </header>
 
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce hidden md:block">
-            <a href="#about">
-              <ChevronDown size={24} style={{ color: '#4a4a4a' }} />
-            </a>
+        {/* --------------------------------------------------------- marquee */}
+        <div className="marquee" aria-hidden="true">
+          <div className="marquee-track">
+            {[...MARQUEE, ...MARQUEE].map((m, i) => (
+              <span key={i}>
+                {m}
+                <span className="dot" />
+              </span>
+            ))}
           </div>
         </div>
-      </section>
 
-      {/* About Section */}
-      <section id="about" className="py-24" style={{ backgroundColor: '#0a0a0a' }}>
-        <div className="max-w-6xl mx-auto px-6">
-          <AnimatedText>
-            <h2 className="text-4xl md:text-5xl font-bold mb-12">
-              About <span style={{ color: '#f472b6' }}>Me</span>
-            </h2>
-          </AnimatedText>
-
-          <div className="grid md:grid-cols-2 gap-12">
-            <div>
-              <AnimatedText delay={100}>
-                <p className="text-lg mb-6 leading-relaxed" style={{ color: '#9a9a9a' }}>
-                  Hi! I'm a third-year CS student at Western University. I'm a very creative person and I love working with people, that combo is what got me into building software in the first place, since the best products come from understanding people, not just writing good code.
-                </p>
-              </AnimatedText>
-              <AnimatedText delay={200}>
-                <p className="text-lg mb-6 leading-relaxed" style={{ color: '#9a9a9a' }}>
-                  I like to think about both sides of a project, the technical part where I get to actually build and architect things, and the human part where I'm thinking about who's using it and why it matters to them. To me that's the fun part of CS, it's never just about the code, it's about what the code does for someone.
-                </p>
-              </AnimatedText>
-              <AnimatedText delay={300}>
-                <p className="text-lg leading-relaxed" style={{ color: '#9a9a9a' }}>
-                  Lately I've been really drawn to AI and machine learning, especially how it can be applied in healthcare, there's something exciting about tech that can actually improve people's lives in a tangible way.
-                </p>
-              </AnimatedText>
+        {/* ------------------------------------------------------ TD seasons */}
+        <section className="section" id="td">
+          <div className="wrap">
+            <div className="section-head pop-in">
+              <h2 className="display">
+                three seasons at <span className="highlight" style={{ '--hl': 'var(--mint)' }}>TD</span>
+              </h2>
+              <span className="note hand">
+                summer, fall, and now winter too <Arrow />
+              </span>
             </div>
 
-            <div>
-              <AnimatedText delay={200}>
-                <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                  <Award size={20} style={{ color: '#f472b6' }} />
-                  Recognition
-                </h3>
-                <div className="space-y-4 mb-8">
-                  {AWARDS.map((award, i) => (
-                    <div 
-                      key={i}
-                      className="flex justify-between items-center p-3 rounded-lg transition-all hover:translate-x-2"
-                      style={{ backgroundColor: '#1a1a1a' }}
-                    >
-                      <div>
-                        <p className="font-medium" style={{ color: '#faf7f2' }}>{award.title}</p>
-                        <p className="text-sm" style={{ color: '#6a6a6a' }}>{award.detail}</p>
-                      </div>
-                      <span className="text-xs font-mono px-2 py-1 rounded" style={{ backgroundColor: '#2a2a2a', color: '#f472b6' }}>
-                        {award.year}
-                      </span>
+            <div className="seasons">
+              {TD_SEASONS.map((s) => (
+                <article
+                  key={s.season}
+                  className={`card pop-in${s.upcoming ? ' upcoming' : ''}`}
+                  style={{ '--accent': s.accent, '--tilt': s.tilt }}
+                >
+                  {s.upcoming && (
+                    <div className="snow" aria-hidden="true">
+                      {Array.from({ length: 10 }, (_, i) => (
+                        <i key={i} style={{ left: `${8 + i * 9}%`, animationDuration: `${5 + (i % 4)}s`, animationDelay: `${-i * 0.7}s` }} />
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </AnimatedText>
+                  )}
+                  <div className="season-top">
+                    <span className="season-icon">
+                      <s.Icon size={24} strokeWidth={2.4} />
+                    </span>
+                    <span className="season-label">{s.season}</span>
+                  </div>
+                  <h3 className="display">{s.title}</h3>
+                  <p className="team">{s.team}</p>
+                  <p className="blurb">{s.blurb}</p>
+                  {s.points.length > 0 && (
+                    <ul className="dots-list">
+                      {s.points.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {s.upcoming && <span className="coming-soon">starts january</span>}
+                  {s.tags.length > 0 && (
+                    <div className="chips">
+                      {s.tags.map((t) => (
+                        <span key={t} className="chip">{t}</span>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+
+            <div className="section-head pop-in" style={{ marginTop: 100, marginBottom: 0 }}>
+              <h2 className="display" style={{ fontSize: 'clamp(36px, 5vw, 54px)' }}>
+                and before that<span style={{ color: 'var(--pink)' }}>...</span>
+              </h2>
+            </div>
+            <div className="trail" style={{ marginTop: 34 }}>
+              {BEFORE_TD.map((x) => (
+                <article key={x.title} className="card pop-in" style={{ '--accent': x.accent, '--tilt': x.tilt }}>
+                  <span className="when">{x.when}</span>
+                  <h3 className="display">{x.title}</h3>
+                  <p className="team">{x.org}</p>
+                  <ul className="dots-list">
+                    {x.points.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
             </div>
           </div>
+        </section>
 
-          {/* Skills */}
-          <AnimatedText delay={400}>
-            <h3 className="text-xl font-bold mt-12 mb-6 flex items-center gap-2">
-              <Code2 size={20} style={{ color: '#f472b6' }} />
-              Tech Stack
-            </h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              {SKILLS.map((skill, i) => (
-                <div key={i} className="p-4 rounded-xl" style={{ backgroundColor: '#1a1a1a' }}>
-                  <p className="text-xs font-mono mb-2" style={{ color: '#f472b6' }}>{skill.category}</p>
-                  <div className="flex flex-wrap gap-1">
-                    {skill.items.map((item, j) => (
-                      <span key={j} className="text-xs" style={{ color: '#8a8a8a' }}>
-                        {item}{j < skill.items.length - 1 ? ',' : ''}
-                      </span>
+        {/* -------------------------------------------------------- projects */}
+        <section className="section" id="projects">
+          <div className="wrap">
+            <div className="section-head pop-in">
+              <h2 className="display">
+                things i <span className="highlight" style={{ '--hl': 'var(--butter)' }}>made</span>
+              </h2>
+              <span className="note hand">
+                click one, they all go somewhere <Arrow />
+              </span>
+            </div>
+
+            <div className="projects">
+              {PROJECTS.map((p, i) => (
+                <a
+                  key={p.name}
+                  href={p.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="card project pop-in"
+                  style={{ '--accent': p.accent, '--tilt': `${i % 2 ? 1 : -1}deg` }}
+                >
+                  <div className="blob">
+                    <Shape type={p.shape} />
+                    <span className="kind">{p.kind}</span>
+                  </div>
+                  <h3 className="display">
+                    {p.name} <ArrowUpRight size={22} />
+                  </h3>
+                  <p>{p.description}</p>
+                  <div className="chips">
+                    {p.tech.map((t) => (
+                      <span key={t} className="chip">{t}</span>
+                    ))}
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ----------------------------------------------------------- shelf */}
+        <section className="section" id="shelf">
+          <div className="wrap">
+            <div className="section-head pop-in" style={{ textAlign: 'center' }}>
+              <h2 className="display">
+                the <span className="highlight" style={{ '--hl': 'var(--lilac)' }}>trophy</span> shelf
+              </h2>
+              <span className="note hand">small wins, big feelings</span>
+            </div>
+            <div className="shelf">
+              {BADGES.map((b) => (
+                <div key={b.small} className="badge pop-in" style={{ '--accent': b.accent, '--tilt': b.tilt }}>
+                  <span className="big">{b.big}</span>
+                  <span className="small">{b.small}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* --------------------------------------------------------- toolbox */}
+        <section className="section" id="toolbox">
+          <div className="wrap">
+            <div className="section-head pop-in">
+              <h2 className="display">
+                my <span className="highlight" style={{ '--hl': 'var(--pink)' }}>toolbox</span>
+              </h2>
+            </div>
+            <div className="toolbox">
+              {TOOLBOX.map((t, i) => (
+                <div key={t.label} className="card jar pop-in" style={{ '--accent': ['var(--pink)', 'var(--butter)', 'var(--mint)', 'var(--lilac)'][i], '--tilt': '0deg' }}>
+                  <h4>{t.label}</h4>
+                  <div className="chips" style={{ marginTop: 0 }}>
+                    {t.items.map((it) => (
+                      <span key={it} className="chip" style={{ '--chip': t.chip }}>{it}</span>
                     ))}
                   </div>
                 </div>
               ))}
             </div>
-          </AnimatedText>
-        </div>
-      </section>
-
-      {/* Experience Section */}
-      <section id="experience" className="py-24">
-        <div className="max-w-6xl mx-auto px-6">
-          <AnimatedText>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              My <span style={{ color: '#f472b6' }}>Experience</span>
-            </h2>
-            <p className="text-lg mb-12" style={{ color: '#6a6a6a' }}>
-              Where I've contributed, learned, and made an impact.
-            </p>
-          </AnimatedText>
-
-          <div className="max-w-3xl">
-            {EXPERIENCE.map((exp, i) => (
-              <ExperienceCard key={i} exp={exp} index={i} />
-            ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Projects Section */}
-      <section id="projects" className="py-24" style={{ backgroundColor: '#0a0a0a' }}>
-        <div className="max-w-6xl mx-auto px-6">
-          <AnimatedText>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              My <span style={{ color: '#f472b6' }}>Projects</span>
-            </h2>
-            <p className="text-lg mb-12" style={{ color: '#6a6a6a' }}>
-              A collection of projects I've worked on, from web apps to ML pipelines to case studies.
-            </p>
-          </AnimatedText>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            {PROJECTS.map((project, i) => (
-              <AnimatedText key={i} delay={i * 100}>
-                <ProjectCard project={project} index={i} />
-              </AnimatedText>
-            ))}
+        {/* --------------------------------------------------------- contact */}
+        <section className="contact" id="hi">
+          <div className="big-bubble pop-in">
+            <h2 className="display">say hi!</h2>
+            <p>Whether it's an internship, a hackathon, or you just liked the bubbles, my inbox is open.</p>
+            <div className="btn-row" style={{ justifyContent: 'center' }}>
+              <a className="btn btn-pink" href={`mailto:${LINKS.email}`}>
+                <Mail size={18} /> email me
+              </a>
+              <a className="btn" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">
+                <Linkedin size={18} /> linkedin
+              </a>
+              <a className="btn" href={LINKS.resume} target="_blank" rel="noopener noreferrer">
+                <FileText size={18} /> resume
+              </a>
+            </div>
           </div>
+        </section>
+      </main>
 
-          <AnimatedText delay={400}>
-            <div className="mt-8 text-center">
-              <a
-                href={SOCIAL_LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm transition-colors hover:text-[#f472b6]"
-                style={{ color: '#6a6a6a' }}
-              >
-                View more on GitHub <ArrowRight size={16} />
-              </a>
-            </div>
-          </AnimatedText>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section id="contact" className="py-24">
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <AnimatedText>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              Like what you see?
-            </h2>
-            <p className="text-xl mb-8" style={{ color: '#6a6a6a' }}>
-              I'm currently seeking internships for Fall 2026 and Winter 2027.
-            </p>
-          </AnimatedText>
-
-          <AnimatedText delay={100}>
-            <div className="flex flex-wrap justify-center gap-4 mb-12">
-              <a
-                href={`mailto:${SOCIAL_LINKS.email}`}
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-medium text-lg transition-all hover:scale-105"
-                style={{ backgroundColor: '#f472b6', color: '#0f0f0f' }}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#ec4899'}
-                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#f472b6'}
-              >
-                <Mail size={20} />
-                Get in touch
-              </a>
-              <a
-                href={SOCIAL_LINKS.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-medium text-lg transition-all hover:scale-105"
-                style={{ border: '1px solid #3a3a3a', color: '#faf7f2' }}
-              >
-                <Linkedin size={20} />
-                LinkedIn
-              </a>
-            </div>
-          </AnimatedText>
-
-          <AnimatedText delay={200}>
-            <div className="flex items-center justify-center gap-2 text-sm" style={{ color: '#5a5a5a' }}>
-              <MapPin size={16} />
-              {SOCIAL_LINKS.location}
-            </div>
-          </AnimatedText>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-8" style={{ borderTop: '1px solid #1a1a1a' }}>
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <a 
-              href="mailto:faoziaabedin2@gmail.com" 
-              className="text-sm font-mono transition-colors hover:text-[#f472b6]" 
-              style={{ color: '#9a9a9a' }}
-            >
-              faoziaabedin2@gmail.com
-            </a>
-            <div className="flex items-center gap-6">
-              <a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#f472b6]" style={{ color: '#4a4a4a' }}>
-                <Github size={18} />
-              </a>
-              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#f472b6]" style={{ color: '#4a4a4a' }}>
-                <Linkedin size={18} />
-              </a>
-              <a href={`mailto:${SOCIAL_LINKS.email}`} className="transition-colors hover:text-[#f472b6]" style={{ color: '#4a4a4a' }}>
-                <Mail size={18} />
-              </a>
-            </div>
-            <p className="text-sm font-mono" style={{ color: '#4a4a4a' }}>
-              © 2025
-            </p>
-          </div>
-        </div>
-      </footer>
-    </div>
+      <footer>made by faozia in toronto, {new Date().getFullYear()} · no bubbles were harmed (okay, some were)</footer>
+    </>
   );
 }
 
